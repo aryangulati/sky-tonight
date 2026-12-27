@@ -205,6 +205,68 @@ body:not(.is-premium) .premiumWrap .lockable{filter:saturate(.75);pointer-events
   .cards{grid-template-columns:1fr}.premium{grid-template-columns:1fr}.price{min-width:0}.sectionHead{display:block}.sectionHead p{margin-top:10px}
   .score{width:96px;height:96px}.score b{font-size:32px}.event{grid-template-columns:70px 14px 1fr}.event .odds{display:none}
 }
+
+/* ===== Apple-inspired theme ===== */
+:root{--paper:#f5f5f7;--ink:#1d1d1f;--muted:#6e6e73;--line:rgba(0,0,0,.08);--aurora:#30d158;--sky:#2997ff;--gold:#ff9f0a;--coral:#ff453a}
+html{scroll-behavior:smooth}
+body{background:#f5f5f7!important;color:#1d1d1f;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+body:before{display:none!important}
+.wrap{max-width:1240px;padding:0 22px 72px}
+.top{position:sticky;top:0;z-index:60;margin:0 -22px;padding:12px 22px;background:rgba(251,251,253,.82)!important;backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.08)}
+.brand{font-size:21px;font-weight:700;letter-spacing:-.03em}
+.orb{width:30px;height:30px;border:0;box-shadow:none;background:conic-gradient(from 210deg,#30d158,#2997ff,#bf5af2,#ff9f0a,#30d158)}
+.nav a{color:#424245;font-size:13px;font-weight:500}
+.nav a:hover{color:#000}
+.btn{border:0!important;border-radius:980px!important;padding:10px 18px;font-weight:600;font-size:15px;background:rgba(0,0,0,.06);color:#1d1d1f;box-shadow:none!important;transition:transform .18s ease,background .18s ease}
+.btn:hover{transform:scale(1.02);background:rgba(0,0,0,.1)}
+.btn.primary{background:#0071e3;color:#fff}.btn.primary:hover{background:#0077ed}
+.btn.gold{background:#1d1d1f;color:#fff}.btn.gold:hover{background:#000}
+.eyebrow,.planPill,.tag{border:0!important;background:rgba(0,113,227,.1)!important;color:#0066cc!important;letter-spacing:.02em;text-transform:none;font-size:13px;font-weight:700;border-radius:980px;padding:7px 12px}
+.planPill.premium{background:rgba(255,159,10,.16)!important;color:#b25e00!important}
+.hero{padding:64px 0 28px;gap:22px}
+.hero h1,h1{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif!important;font-weight:700;letter-spacing:-.045em;line-height:.98}
+.hero h1{font-size:clamp(52px,8vw,104px)}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,#0090ff,#a259ff,#ff6482,#ff9f0a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede,.hero p{color:#6e6e73;font-size:clamp(19px,2.4vw,27px);line-height:1.35;font-weight:500;letter-spacing:-.02em}
+.panel,.card,.featurePanel,.dashboardBar,.welcomeCard,.lockCard{border:0!important;border-radius:28px!important;background:#fff!important;box-shadow:0 12px 40px rgba(0,0,0,.06)!important}
+.globePanel{background:radial-gradient(circle at 50% 35%,#1c2b4a 0,#05070f 62%)!important;border-radius:36px!important;box-shadow:0 30px 90px rgba(0,0,0,.28)!important;overflow:hidden}
+.scorePanel{background:#fff!important}
+.scoreNum{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Arial,sans-serif!important;font-weight:700;letter-spacing:-.06em;background:linear-gradient(135deg,#0071e3,#bf5af2);-webkit-background-clip:text;background-clip:text;color:transparent}
+.section{padding:54px 0 8px}
+.sectionHead h2,.featurePanel h3,.welcomeCard h2,.lockCard h3,.dashboardBar h2{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Arial,sans-serif!important;font-weight:700;letter-spacing:-.04em}
+.sectionHead h2{font-size:clamp(40px,6vw,72px);line-height:1.02}
+.sectionHead p,.featurePanel p,.lockCard p{color:#6e6e73;font-size:18px;line-height:1.45}
+.cards{gap:16px}
+.card{min-height:280px;padding:26px;transition:transform .25s ease,box-shadow .25s ease}
+.card:hover{transform:translateY(-4px) scale(1.01);box-shadow:0 24px 60px rgba(0,0,0,.12)!important}
+.card.c1{background:linear-gradient(160deg,#e8f7ee,#fff)!important}.card.c2{background:linear-gradient(160deg,#e8f2ff,#fff)!important}.card.c3{background:linear-gradient(160deg,#f3eaff,#fff)!important}.card.c4{background:linear-gradient(160deg,#fff1df,#fff)!important}
+.card h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Arial,sans-serif!important;font-weight:700;letter-spacing:-.035em}
+.mini{border:0!important;border-radius:22px!important;background:#f5f5f7!important;box-shadow:none!important;padding:18px}
+.mini small{color:#6e6e73;letter-spacing:.02em;text-transform:none;font-size:13px}
+.mini b{font-size:28px;letter-spacing:-.035em}
+.pill,select,input{border:1px solid rgba(0,0,0,.12)!important;border-radius:980px!important;background:#fff!important;box-shadow:none!important}
+.pill.active{background:#1d1d1f!important;color:#fff!important}
+#darkMap{border:0!important;border-radius:28px!important}
+.premium{background:linear-gradient(180deg,#000,#111827)!important;color:#f5f5f7;border-radius:36px;padding:42px!important;margin-top:54px}
+.premium h2,.premium h3{color:#fff}.premium p,.premium li{color:#a1a1a6}
+.premium .planBox{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#fff}
+.premium .planBox ul{color:#d6d6da}
+.welcome{background:#000!important;color:#f5f5f7}
+.welcome:before{content:"";position:fixed;inset:0;background:radial-gradient(circle at 50% 0%,rgba(41,151,255,.38),transparent 42%),radial-gradient(circle at 15% 85%,rgba(48,209,88,.28),transparent 36%),radial-gradient(circle at 88% 80%,rgba(191,90,242,.3),transparent 38%);pointer-events:none}
+.welcomeInner{position:relative;max-width:1240px}
+.welcome h1{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Arial,sans-serif!important;font-weight:700;letter-spacing:-.05em}
+.welcome h1 em{font-style:normal;background:linear-gradient(90deg,#2997ff,#bf5af2,#ff6482);-webkit-background-clip:text;background-clip:text;color:transparent}
+.welcome p{color:#a1a1a6}
+.welcomeCard{background:rgba(255,255,255,.92)!important;backdrop-filter:blur(24px)}
+.planBox{border:0!important;background:#f5f5f7!important;border-radius:24px!important}
+.planBox.premiumBox{background:linear-gradient(160deg,#fff4e0,#ffe9f3)!important}
+.lockOverlay{background:rgba(245,245,247,.55);backdrop-filter:blur(14px) saturate(160%)}
+.compass{border:0;box-shadow:0 18px 45px rgba(0,0,0,.12);background:radial-gradient(circle,#fff 0 58%,rgba(48,209,88,.18) 59% 100%)}
+.switch{border:0;background:#e9e9eb}.switch:after{border:0;box-shadow:0 2px 8px rgba(0,0,0,.2)}.switch.on{background:#30d158}
+.footer{color:#6e6e73;border-top:1px solid rgba(0,0,0,.08);margin-top:64px;padding-top:24px;font-size:13px}
+.modalCard{border:0!important;border-radius:30px!important;box-shadow:0 30px 90px rgba(0,0,0,.28)!important}
+@media(max-width:900px){.hero{padding-top:38px}.premium{padding:28px!important;border-radius:28px}.top{margin:0 -14px;padding:10px 14px}.wrap{padding:0 14px 56px}}
+
 </style>
 </head>
 <body>
