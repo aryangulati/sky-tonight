@@ -39,7 +39,7 @@ GitHub Pages: https://aryangulati.github.io/sky-tonight/
 
 ## Roadmap
 
-1. Firebase project + Google/Apple/user-ID login + saved places
+1. Apple Developer setup to enable Apple sign-in; saved places/alerts sync
 2. Push alerts for best minute only
 3. Photo mode: direction, elevation, countdown, phone settings
 4. Dark-sky spots and light-pollution layer

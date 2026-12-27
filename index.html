@@ -282,7 +282,7 @@ select{border:1.5px solid var(--ink);border-radius:999px;background:#fffaf0;padd
 
   <footer class="footer">
     <span>SkyTonight demo · Live orbital data: CelesTrak · Space weather: NOAA SWPC · Earth imagery: NASA Blue Marble / city lights textures.</span>
-    <span id="clock">—</span>
+    <span><a href="PRIVACY.md">Privacy</a> · <a href="TERMS.md">Terms</a> · <a href="SECURITY.md">Security</a></span><span id="clock">—</span>
   </footer>
 </div>
 
@@ -665,7 +665,7 @@ $('city').addEventListener('change',e=>{
   state.lat=+lat;state.lon=+lon;state.place=place;
   placeUserMarker();findIssPass();updateScore();
   state.rotY=rad(-state.lon)-Math.PI/2;state.rotX=clamp(rad(state.lat)*.5,-.9,.9);
-  toastMsg(`Sky set to ${place}`);
+  toastMsg(`Sky set to ${place}`);saveUserData('savedPlace',{place:state.place,lat:state.lat,lon:state.lon});
 });
 $('locateBtn').onclick=()=>{
   if(!navigator.geolocation){toastMsg('Location is not available in this browser');return}
@@ -692,7 +692,7 @@ $('premiumModal').addEventListener('click',e=>{if(e.target.id==='premiumModal')e
 $('waitlistForm').addEventListener('submit',e=>{
   e.preventDefault();
   const email=$('email').value.trim();
-  localStorage.setItem('skytonight-premium-waitlist',JSON.stringify({email,price:selectedPlan,place:state.place,at:new Date().toISOString()}));
+  localStorage.setItem('skytonight-premium-waitlist',JSON.stringify({email,price:selectedPlan,place:state.place,at:new Date().toISOString()}));saveUserData('premiumWaitlist',{email,plan:selectedPlan,place:state.place,lat:state.lat,lon:state.lon});
   $('waitlistMsg').textContent=`You are on the Premium waitlist (${selectedPlan}) for ${state.place}. No card taken today.`;
   toastMsg(`Premium waitlist saved — ${selectedPlan} launch price`);
 });
@@ -729,9 +729,15 @@ $('monthlyBtn').onclick=()=>setPlan('$0.99/month');
 $('annualBtn').onclick=()=>setPlan('$9.99/year');
 
 // ---------- Auth: Google + Apple + User ID ----------
-// Paste the sky-tonight Firebase web config here after creating the free Spark project.
-// Until then the UI runs in local demo mode and never sends passwords anywhere.
-const FIREBASE_CONFIG=null; // {apiKey:"",authDomain:"",projectId:"",appId:""}
+// Firebase web config is public by design; security comes from Auth + Firestore rules.
+const FIREBASE_CONFIG={
+  apiKey:"AIzaSyDhmyGJ5o6Q5C3FSKpysn-7jLhJnUW0VA4",
+  authDomain:"sky-tonight-30931.firebaseapp.com",
+  projectId:"sky-tonight-30931",
+  storageBucket:"sky-tonight-30931.firebasestorage.app",
+  messagingSenderId:"668737229069",
+  appId:"1:668737229069:web:c3dd4759588137267f6044"
+};
 let authMode='signin', firebaseAuth=null;
 async function initFirebase(){
   if(!FIREBASE_CONFIG||firebaseAuth) return firebaseAuth;
@@ -741,7 +747,7 @@ async function initFirebase(){
   ]);
   const app=initializeApp(FIREBASE_CONFIG);
   firebaseAuth={auth:getAuth(app),GoogleAuthProvider,OAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword};
-  onAuthStateChanged(firebaseAuth.auth,user=>{if(user)setSignedIn(user.displayName||user.email||'Sky watcher',user.providerData?.[0]?.providerId||'firebase')});
+  onAuthStateChanged(firebaseAuth.auth,user=>{currentUser=user;if(user)setSignedIn(user.displayName||user.email||'Sky watcher',user.providerData?.[0]?.providerId||'firebase')});
   return firebaseAuth;
 }
 function setSignedIn(name,provider){
@@ -749,6 +755,17 @@ function setSignedIn(name,provider){
   $('authTop').textContent='● '+String(name).split('@')[0].slice(0,16);
   $('authModal').classList.remove('open');
   toastMsg(`Welcome, ${String(name).split('@')[0]}`);
+}
+
+let currentUser=null;
+async function saveUserData(kind,data){
+  if(!FIREBASE_CONFIG||!currentUser) return false;
+  try{
+    const [{getFirestore,doc,setDoc,serverTimestamp}]=await Promise.all([import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js')]);
+    const db=getFirestore();
+    await setDoc(doc(db,'users',currentUser.uid),{[kind]:data,updatedAt:serverTimestamp()},{merge:true});
+    return true;
+  }catch(e){console.warn('Firestore save failed',e);return false}
 }
 async function providerSignIn(kind){
   const fb=await initFirebase().catch(()=>null);
@@ -758,7 +775,7 @@ async function providerSignIn(kind){
     if(kind==='apple'){provider.addScope('email');provider.addScope('name')}
     const result=await fb.signInWithPopup(fb.auth,provider);
     setSignedIn(result.user.displayName||result.user.email,kind);
-  }catch(e){$('authMsg').textContent=e.message}
+  }catch(e){$('authMsg').textContent=kind==='apple'?'Apple sign-in is pending Apple Developer setup. Google and user ID are live.':e.message}
 }
 $('authTop').onclick=()=>$('authModal').classList.add('open');
 $('closeAuth').onclick=()=>$('authModal').classList.remove('open');
