@@ -1,0 +1,46 @@
+# SkyTonight
+
+One sky moment, every night.
+
+SkyTonight watches the real Earth and the satellites above it, then tells millions of people the single moment worth stepping outside for: ISS flyovers, aurora, Starlink trains, Moonlight, meteors and launches.
+
+## Live demo
+
+GitHub Pages: https://aryangulati.github.io/sky-tonight/
+
+## What is built
+
+- Fresh editorial/aurora UI, different from a dark dashboard
+- Real-shape Earth: oblate spheroid, flattened at the poles using Earth's equatorial/polar ratio
+- Real-time day/night imaging: Blue Marble daylight blending into city lights at the terminator
+- Live satellites from CelesTrak orbital elements, propagated with SGP4 every second
+- ISS, bright visual satellites and a Starlink sample on the globe
+- Click a satellite to select it; follow ISS live
+- Tonight Score for a chosen city or browser location
+- Next ISS pass search with peak elevation and compass direction
+- NOAA planetary Kp index translated into aurora odds by latitude
+- Moon phase and moonlight impact
+- Premium launch price: **$0.99/month** waitlist, no card taken in demo
+
+## Data sources
+
+- CelesTrak GP/TLE orbital elements
+- NOAA Space Weather Prediction Center planetary K-index
+- NASA Blue Marble / city-lights Earth textures via three-globe examples
+- Three.js + satellite.js
+
+## Honest limits
+
+- Pass predictions are advisory for sky watching, not navigation.
+- Weather, horizon and light pollution decide final visibility.
+- Premium payment is not connected yet; the demo collects a local waitlist only.
+- Starlink layer is a sample for performance, not the full constellation.
+
+## Roadmap
+
+1. Firebase Google login + saved places
+2. Push alerts for best minute only
+3. Photo mode: direction, elevation, countdown, phone settings
+4. Dark-sky spots and light-pollution layer
+5. Starlink trains, launches, meteors, eclipses
+6. Premium $0.99/month checkout after waitlist validation

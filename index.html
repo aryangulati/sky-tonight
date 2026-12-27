@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SkyTonight — What is worth seeing above you tonight?</title>
+<meta name="description" content="Live satellites on a real-shape Earth, ISS passes, aurora odds, moonlight and the one sky moment worth going outside for.">
+<style>
+:root{
+  --paper:#f4efe4; --paper2:#ebe2cf; --ink:#10131f; --muted:#666052;
+  --aurora:#37e6a0; --violet:#7c5cff; --coral:#ff6b4a; --gold:#ffb52e; --sky:#59c7ff;
+  --card:rgba(255,252,244,.78); --line:rgba(16,19,31,.14);
+  --shadow:0 24px 70px rgba(38,32,18,.18);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+body{
+  background:
+    radial-gradient(900px 520px at 82% -10%,rgba(124,92,255,.20),transparent 60%),
+    radial-gradient(760px 480px at -10% 18%,rgba(55,230,160,.22),transparent 58%),
+    radial-gradient(620px 420px at 55% 110%,rgba(255,181,46,.18),transparent 60%),
+    linear-gradient(180deg,#f7f2e7,#efe6d3);
+  overflow-x:hidden;
+}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;
+  background-image:radial-gradient(rgba(16,19,31,.16) .7px,transparent .8px);background-size:22px 22px;mix-blend-mode:multiply}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1440px;margin:0 auto;padding:18px clamp(14px,3vw,38px) 34px;position:relative}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:6px 2px 18px}
+.brand{display:flex;align-items:center;gap:12px}
+.mark{width:46px;height:46px;border:2px solid var(--ink);border-radius:50% 46% 52% 48%;display:grid;place-items:center;background:conic-gradient(from 210deg,var(--aurora),var(--sky),var(--violet),var(--coral),var(--gold),var(--aurora));box-shadow:4px 4px 0 var(--ink)}
+.mark span{width:18px;height:18px;background:var(--paper);border:2px solid var(--ink);border-radius:50%}
+.brand h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(28px,4vw,46px);line-height:.9;margin:0;letter-spacing:-.04em}
+.brand small{display:block;font-family:Inter,sans-serif;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-top:5px}
+.nav{display:flex;gap:9px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.pill,.btn{border:1.5px solid var(--ink);background:rgba(255,252,244,.82);color:var(--ink);border-radius:999px;padding:10px 15px;font-weight:750;box-shadow:3px 3px 0 rgba(16,19,31,.9);transition:.18s}
+.pill:hover,.btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 rgba(16,19,31,.9)}
+.btn.primary{background:var(--ink);color:#fff8ea}
+.btn.gold{background:var(--gold)}
+.hero{display:grid;grid-template-columns:minmax(320px,.82fr) minmax(520px,1.35fr);gap:20px;align-items:stretch}
+.panel{background:var(--card);border:1.5px solid var(--ink);border-radius:34px;box-shadow:var(--shadow);backdrop-filter:blur(14px);overflow:hidden}
+.intro{padding:clamp(22px,3.4vw,42px);position:relative}
+.kicker{font-size:11px;letter-spacing:.24em;text-transform:uppercase;font-weight:900;color:#5b5344}
+.intro h2{font-family:Georgia,'Times New Roman',serif;font-size:clamp(44px,6.2vw,86px);line-height:.88;letter-spacing:-.055em;margin:16px 0 18px}
+.intro h2 em{font-style:italic;color:var(--violet)}
+.intro p{font-size:clamp(16px,1.6vw,20px);line-height:1.55;color:#3d3a33;max-width:34rem}
+.scoreRow{display:flex;gap:14px;align-items:center;margin:26px 0}
+.score{width:118px;height:118px;flex:0 0 auto;border:2px solid var(--ink);border-radius:50%;display:grid;place-items:center;background:
+  conic-gradient(var(--aurora) calc(var(--p)*1%),rgba(16,19,31,.10) 0);position:relative;box-shadow:5px 5px 0 var(--ink)}
+.score:before{content:"";position:absolute;inset:10px;background:var(--paper);border:1.5px solid var(--ink);border-radius:50%}
+.score b{position:relative;font-family:Georgia,serif;font-size:40px;line-height:1}
+.score small{position:relative;display:block;text-align:center;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.verdict h3{margin:0 0 6px;font-size:24px;letter-spacing:-.02em}
+.verdict p{margin:0;font-size:15px;color:var(--muted);line-height:1.45}
+.controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:22px}
+select{border:1.5px solid var(--ink);border-radius:999px;background:#fffaf0;padding:10px 14px;font-weight:750;box-shadow:3px 3px 0 var(--ink)}
+.miniGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:24px}
+.mini{border:1px solid var(--line);border-radius:20px;padding:14px;background:rgba(255,255,255,.42)}
+.mini small{display:block;color:var(--muted);font-size:10px;letter-spacing:.16em;text-transform:uppercase;font-weight:900;margin-bottom:7px}
+.mini b{font-size:20px;letter-spacing:-.02em}
+.mini span{display:block;color:var(--muted);font-size:12px;margin-top:3px;line-height:1.35}
+.globePanel{position:relative;min-height:680px;background:
+  radial-gradient(700px 500px at 50% 42%,rgba(89,199,255,.28),transparent 62%),
+  linear-gradient(160deg,#12172b,#1d2547 48%,#0b1020);color:#fff8ea}
+#globe{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.globeHud{position:absolute;left:18px;right:18px;top:18px;display:flex;justify-content:space-between;gap:12px;pointer-events:none;z-index:3}
+.hudCard{pointer-events:auto;background:rgba(10,14,28,.58);border:1px solid rgba(255,248,234,.22);border-radius:22px;padding:13px 15px;backdrop-filter:blur(12px);max-width:340px}
+.hudCard small{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#b9c4e8;font-weight:900}
+.hudCard b{display:block;font-size:20px;margin-top:4px;letter-spacing:-.02em}
+.hudCard p{margin:5px 0 0;color:#d8def5;font-size:13px;line-height:1.4}
+.liveDot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--aurora);box-shadow:0 0 0 0 rgba(55,230,160,.7);animation:pulse 1.8s infinite;margin-right:7px}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(55,230,160,0)}100%{box-shadow:0 0 0 0 rgba(55,230,160,0)}}
+.legend{position:absolute;left:18px;bottom:18px;z-index:3;display:flex;gap:8px;flex-wrap:wrap;max-width:620px}
+.chip{border:1px solid rgba(255,248,234,.24);background:rgba(10,14,28,.55);color:#fff8ea;border-radius:999px;padding:8px 11px;font-size:12px;font-weight:800;backdrop-filter:blur(10px)}
+.chip i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px}
+.globeTools{position:absolute;right:18px;bottom:18px;z-index:3;display:flex;gap:8px}
+.iconBtn{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,248,234,.3);background:rgba(10,14,28,.62);color:#fff8ea;font-size:20px;font-weight:900;backdrop-filter:blur(10px)}
+.shapeNote{position:absolute;right:18px;top:118px;z-index:3;writing-mode:vertical-rl;letter-spacing:.18em;text-transform:uppercase;font-size:10px;color:rgba(255,248,234,.72);font-weight:900}
+.section{margin-top:20px}
+.sectionHead{display:flex;justify-content:space-between;align-items:end;gap:16px;margin:28px 4px 14px}
+.sectionHead h2{font-family:Georgia,serif;font-size:clamp(34px,4.6vw,58px);line-height:.95;letter-spacing:-.045em;margin:0}
+.sectionHead p{color:var(--muted);max-width:34rem;line-height:1.5;margin:0}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.card{padding:20px;min-height:230px;position:relative}
+.card .tag{display:inline-block;border:1.5px solid var(--ink);border-radius:999px;padding:5px 9px;font-size:10px;letter-spacing:.16em;text-transform:uppercase;font-weight:950;background:#fffaf0}
+.card h3{font-family:Georgia,serif;font-size:31px;line-height:1;letter-spacing:-.035em;margin:18px 0 10px}
+.card p{color:#4b463d;line-height:1.5;margin:0}
+.card .when{position:absolute;left:20px;right:20px;bottom:18px;display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:13px;font-weight:900}
+.card .when span{color:var(--muted);font-weight:700}
+.card.c1{background:linear-gradient(150deg,rgba(55,230,160,.34),rgba(255,252,244,.82))}
+.card.c2{background:linear-gradient(150deg,rgba(124,92,255,.28),rgba(255,252,244,.82))}
+.card.c3{background:linear-gradient(150deg,rgba(255,181,46,.36),rgba(255,252,244,.82))}
+.card.c4{background:linear-gradient(150deg,rgba(89,199,255,.32),rgba(255,252,244,.82))}
+.lock{position:absolute;right:16px;top:16px;background:var(--ink);color:#fff8ea;border-radius:999px;padding:6px 9px;font-size:11px;font-weight:950}
+.timeline{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}
+.timelinePanel{padding:22px}
+.timelinePanel h3{margin:0 0 16px;font-size:22px;letter-spacing:-.02em}
+.event{display:grid;grid-template-columns:82px 18px 1fr auto;gap:12px;align-items:start;padding:14px 0;border-top:1px solid var(--line)}
+.event:first-of-type{border-top:0}
+.event time{font-weight:950}
+.dot{width:13px;height:13px;border:2px solid var(--ink);border-radius:50%;margin-top:4px;background:var(--gold)}
+.event b{display:block}
+.event p{margin:3px 0 0;color:var(--muted);font-size:13px;line-height:1.4}
+.event .odds{font-weight:950;color:var(--violet)}
+.premium{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;padding:clamp(22px,3vw,36px);background:var(--ink);color:#fff8ea;border-radius:34px;border:1.5px solid var(--ink);box-shadow:8px 8px 0 rgba(16,19,31,.22)}
+.premium h2{font-family:Georgia,serif;font-size:clamp(38px,5vw,68px);line-height:.92;letter-spacing:-.045em;margin:8px 0 12px}
+.premium p{color:#d8d2c4;line-height:1.55;max-width:44rem;margin:0}
+.price{text-align:center;border:1.5px solid rgba(255,248,234,.35);border-radius:28px;padding:22px;min-width:230px;background:rgba(255,248,234,.07)}
+.price b{font-family:Georgia,serif;font-size:58px;line-height:1}
+.price span{display:block;color:#d8d2c4;margin:6px 0 16px}
+.footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:13px;padding:22px 4px 0;line-height:1.5}
+.modal{position:fixed;inset:0;background:rgba(16,19,31,.58);display:none;place-items:center;padding:18px;z-index:20;backdrop-filter:blur(8px)}
+.modal.open{display:grid}
+.modalCard{max-width:560px;width:100%;background:var(--paper);border:2px solid var(--ink);border-radius:32px;box-shadow:10px 10px 0 var(--ink);padding:28px;position:relative}
+.modalCard h2{font-family:Georgia,serif;font-size:44px;line-height:.95;letter-spacing:-.04em;margin:8px 0 12px}
+.modalCard p{color:#4b463d;line-height:1.55}
+.modalCard ul{line-height:1.8;padding-left:20px}
+.close{position:absolute;right:16px;top:16px;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--ink);background:#fffaf0;font-weight:950}
+.emailRow{display:flex;gap:9px;margin-top:18px}
+.emailRow input{flex:1;min-width:0;border:1.5px solid var(--ink);border-radius:999px;padding:13px 16px;background:#fffaf0;font:inherit}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,80px);background:var(--ink);color:#fff8ea;border-radius:999px;padding:13px 18px;font-weight:850;box-shadow:0 18px 50px rgba(0,0,0,.28);transition:.25s;z-index:30;max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+@media(max-width:1050px){
+  .hero{grid-template-columns:1fr}.globePanel{min-height:620px}.cards{grid-template-columns:repeat(2,1fr)}.timeline{grid-template-columns:1fr}
+}
+@media(max-width:680px){
+  .top{align-items:flex-start}.nav .pill{display:none}.intro{padding:24px}.miniGrid{grid-template-columns:1fr 1fr 1fr}.mini{padding:11px}.mini b{font-size:16px}
+  .globePanel{min-height:560px;border-radius:28px}.hudCard{max-width:250px}.hudCard:last-child{display:none}.shapeNote{display:none}
+  .cards{grid-template-columns:1fr}.premium{grid-template-columns:1fr}.price{min-width:0}.sectionHead{display:block}.sectionHead p{margin-top:10px}
+  .score{width:96px;height:96px}.score b{font-size:32px}.event{grid-template-columns:70px 14px 1fr}.event .odds{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="mark" aria-hidden="true"><span></span></div>
+      <h1>SkyTonight<small>One sky moment, every night</small></h1>
+    </div>
+    <nav class="nav">
+      <button class="pill" data-scroll="#tonight">Tonight</button>
+      <button class="pill" data-scroll="#timeline">Timeline</button>
+      <button class="btn gold" id="premiumTop">Premium $0.99</button>
+    </nav>
+  </header>
+
+  <main class="hero">
+    <section class="panel intro">
+      <div class="kicker">Live Earth · Live satellites · Your sky</div>
+      <h2>Go outside for <em>one</em> beautiful minute.</h2>
+      <p>SkyTonight watches the real Earth and the satellites above it, then tells you the single moment worth stepping out for — ISS, aurora, Starlink train, Moon, meteor, or a launch glow.</p>
+
+      <div class="scoreRow">
+        <div class="score" id="scoreRing" style="--p:72"><div><b id="scoreNum">72</b><small>Tonight score</small></div></div>
+        <div class="verdict">
+          <h3 id="verdictTitle">Worth a look tonight</h3>
+          <p id="verdictText">Checking live satellites, geomagnetic activity and moonlight for your sky…</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <select id="city" aria-label="Choose city">
+          <option value="43.65,-79.38,Toronto">Toronto</option>
+          <option value="45.42,-75.70,Ottawa">Ottawa</option>
+          <option value="40.71,-74.01,New York">New York</option>
+          <option value="51.51,-0.13,London">London</option>
+          <option value="28.61,77.21,Delhi">Delhi</option>
+          <option value="-33.87,151.21,Sydney">Sydney</option>
+          <option value="64.15,-21.94,Reykjavík">Reykjavík</option>
+        </select>
+        <button class="btn primary" id="locateBtn">Use my location</button>
+        <button class="btn" id="alertBtn">Alert me</button>
+      </div>
+
+      <div class="miniGrid">
+        <div class="mini"><small>Next ISS</small><b id="issNext">—</b><span id="issDetail">Searching orbit…</span></div>
+        <div class="mini"><small>Aurora odds</small><b id="auroraOdds">—</b><span id="auroraDetail">NOAA Kp loading…</span></div>
+        <div class="mini"><small>Moonlight</small><b id="moonPhase">—</b><span id="moonDetail">Calculating phase…</span></div>
+      </div>
+    </section>
+
+    <section class="panel globePanel" aria-label="Live satellite globe">
+      <canvas id="globe"></canvas>
+      <div class="globeHud">
+        <div class="hudCard">
+          <small><span class="liveDot"></span>Real-time imaging</small>
+          <b id="satCount">Satellites loading…</b>
+          <p id="dataStatus">Fetching orbital elements from CelesTrak. Drag to spin. Scroll or pinch to zoom.</p>
+        </div>
+        <div class="hudCard">
+          <small>Selected satellite</small>
+          <b id="selectedName">ISS (ZARYA)</b>
+          <p id="selectedDetail">Live position updating every second.</p>
+        </div>
+      </div>
+      <div class="shapeNote">Earth is an oblate spheroid · polar diameter 43 km shorter</div>
+      <div class="legend">
+        <span class="chip"><i style="background:#ffb52e"></i>ISS / stations</span>
+        <span class="chip"><i style="background:#37e6a0"></i>Bright satellites</span>
+        <span class="chip"><i style="background:#59c7ff"></i>Starlink sample</span>
+        <span class="chip"><i style="background:#ff6b4a"></i>Your sky marker</span>
+      </div>
+      <div class="globeTools">
+        <button class="iconBtn" id="zoomOut" aria-label="Zoom out">−</button>
+        <button class="iconBtn" id="zoomIn" aria-label="Zoom in">+</button>
+        <button class="iconBtn" id="followBtn" aria-label="Follow ISS">◎</button>
+      </div>
+    </section>
+  </main>
+
+  <section class="section" id="tonight">
+    <div class="sectionHead">
+      <h2>Tonight’s sky menu</h2>
+      <p>Not 200 alerts. Four clear choices, ranked for your location. Premium unlocks photo timing, dark-sky spots and family alerts.</p>
+    </div>
+    <div class="cards">
+      <article class="panel card c1">
+        <span class="tag">Best moment</span>
+        <h3 id="bestTitle">ISS flyover</h3>
+        <p id="bestText">A bright, silent point crossing the stars. No telescope. Just look up and wave.</p>
+        <div class="when"><span>When</span><b id="bestWhen">Calculating…</b></div>
+      </article>
+      <article class="panel card c2">
+        <span class="tag">Aurora watch</span>
+        <h3 id="auroraTitle">Northern glow</h3>
+        <p id="auroraText">We translate NOAA geomagnetic activity into a simple go / no-go for your latitude.</p>
+        <div class="when"><span>Odds</span><b id="auroraWhen">—</b></div>
+      </article>
+      <article class="panel card c3">
+        <span class="tag">Moon + planets</span>
+        <h3 id="moonTitle">Moonlight check</h3>
+        <p id="moonText">Bright Moon washes out faint stars. We tell you when the sky is dark enough to matter.</p>
+        <div class="when"><span>Phase</span><b id="moonWhen">—</b></div>
+      </article>
+      <article class="panel card c4">
+        <span class="lock">Premium</span>
+        <span class="tag">Photo minute</span>
+        <h3>Perfect phone shot</h3>
+        <p>Exact direction, elevation, countdown, camera settings and the darkest nearby spot for tonight’s best pass.</p>
+        <div class="when"><span>Unlock</span><b>$0.99/mo</b></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section timeline" id="timeline">
+    <div class="panel timelinePanel">
+      <h3>Your next sky timeline</h3>
+      <div id="events"></div>
+    </div>
+    <div class="panel timelinePanel">
+      <h3>How the globe is real</h3>
+      <div class="event"><time>Shape</time><span class="dot"></span><div><b>Oblate Earth, not a perfect sphere</b><p>The globe is flattened at the poles using Earth’s real equatorial/polar ratio.</p></div><span class="odds">6,378 / 6,357 km</span></div>
+      <div class="event"><time>Image</time><span class="dot" style="background:var(--sky)"></span><div><b>Day / night terminator</b><p>Blue-marble daylight blends into city lights as the Sun direction moves in real time.</p></div><span class="odds">Live</span></div>
+      <div class="event"><time>Orbit</time><span class="dot" style="background:var(--aurora)"></span><div><b>SGP4 satellite propagation</b><p>Positions are calculated from current orbital elements, then refreshed every second.</p></div><span class="odds">CelesTrak</span></div>
+      <div class="event"><time>Honest</time><span class="dot" style="background:var(--coral)"></span><div><b>Advisory, not navigation</b><p>Pass times are for watching the sky. Weather and local horizon still decide what you see.</p></div><span class="odds">Clear skies</span></div>
+    </div>
+  </section>
+
+  <section class="section premium">
+    <div>
+      <div class="kicker" style="color:#ffd98a">SkyTonight Premium</div>
+      <h2>Never miss the minute.</h2>
+      <p>Start at <b>$0.99/month</b>: unlimited places, family alerts, aurora wake-up only when odds are real, Starlink trains, launch alerts, photo mode, dark-sky map and offline tonight pack.</p>
+    </div>
+    <div class="price">
+      <b>$0.99</b><span>per month · cancel anytime</span>
+      <button class="btn gold" id="premiumBtn" style="width:100%">Start Premium</button>
+      <p style="font-size:12px;margin-top:12px">Launch offer. Payment opens after waitlist validation — no card today.</p>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>SkyTonight demo · Live orbital data: CelesTrak · Space weather: NOAA SWPC · Earth imagery: NASA Blue Marble / city lights textures.</span>
+    <span id="clock">—</span>
+  </footer>
+</div>
+
+<div class="modal" id="premiumModal" role="dialog" aria-modal="true" aria-labelledby="premiumTitle">
+  <div class="modalCard">
+    <button class="close" id="closeModal" aria-label="Close">×</button>
+    <div class="kicker">Premium · $0.99/month</div>
+    <h2 id="premiumTitle">Join the first sky watchers.</h2>
+    <p>We are starting Premium at <b>$0.99/month</b>. No card today. Join the waitlist and we will open payment only when alerts are ready for your city.</p>
+    <ul>
+      <li>Unlimited saved places + family alerts</li>
+      <li>Aurora wake-up only when odds cross your threshold</li>
+      <li>Photo minute: direction, elevation, countdown, settings</li>
+      <li>Starlink trains, launches, meteors and dark-sky spots</li>
+    </ul>
+    <form class="emailRow" id="waitlistForm">
+      <input id="email" type="email" placeholder="you@example.com" autocomplete="email" required>
+      <button class="btn primary" type="submit">Join $0.99 waitlist</button>
+    </form>
+    <p id="waitlistMsg" style="font-size:13px"></p>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/satellite.js@5.0.0/dist/satellite.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const state={
+  lat:43.65, lon:-79.38, place:'Toronto', kp:null, sats:[], selected:null,
+  follow:false, zoom:3.15, rotX:.32, rotY:-.7, velY:.0012, dragging:false, lastX:0,lastY:0,
+  issPass:null, moon:null
+};
+const toastMsg=t=>{const el=$('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),3400)};
+const fmtTime=d=>d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+const fmtDay=d=>d.toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'});
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rad=d=>d*Math.PI/180, deg=r=>r*180/Math.PI;
+
+function moonInfo(date=new Date()){
+  const synodic=29.53058867;
+  const known=Date.UTC(2000,0,6,18,14)/86400000;
+  const age=((date.getTime()/86400000-known)%synodic+synodic)%synodic;
+  const illum=(1-Math.cos(2*Math.PI*age/synodic))/2;
+  const names=['New Moon','Waxing crescent','First quarter','Waxing gibbous','Full Moon','Waning gibbous','Last quarter','Waning crescent'];
+  return {age,illum,name:names[Math.floor(((age/synodic)*8)+.5)%8]};
+}
+function auroraOdds(){
+  if(state.kp==null) return null;
+  const latAbs=Math.abs(state.lat);
+  const needed=clamp(9.5-(latAbs-35)*0.16,1.5,9);
+  return Math.round(clamp(50+(state.kp-needed)*22,2,97));
+}
+function updateScore(){
+  const moon=state.moon||moonInfo(); state.moon=moon;
+  const odds=auroraOdds();
+  let score=58;
+  if(state.issPass) score+=state.issPass.maxEl>45?18:state.issPass.maxEl>25?12:6;
+  if(odds!=null) score+=odds*.18;
+  score-=moon.illum*16;
+  score=Math.round(clamp(score,18,98));
+  $('scoreNum').textContent=score;
+  $('scoreRing').style.setProperty('--p',score);
+  $('verdictTitle').textContent=score>=80?'Go outside tonight':score>=62?'Worth a look tonight':score>=45?'Only if skies are clear':'Save it for a darker night';
+  const bits=[];
+  if(state.issPass) bits.push(`ISS peaks ${Math.round(state.issPass.maxEl)}° high at ${fmtTime(state.issPass.peak)}`);
+  if(odds!=null) bits.push(`aurora odds ${odds}% at Kp ${state.kp.toFixed(1)}`);
+  bits.push(`${moon.name.toLowerCase()} at ${Math.round(moon.illum*100)}% light`);
+  $('verdictText').textContent=`For ${state.place}: ${bits.join(' · ')}.`;
+  $('bestWhen').textContent=state.issPass?`${fmtDay(state.issPass.peak)} · ${fmtTime(state.issPass.peak)}`:'No strong pass found';
+  $('bestText').textContent=state.issPass?`Look ${state.issPass.direction} as ISS climbs to ${Math.round(state.issPass.maxEl)}°. Brightest near ${fmtTime(state.issPass.peak)}.`:'No strong ISS pass in the next day for this place. Aurora and Moon may still be worth it.';
+  $('auroraOdds').textContent=odds==null?'—':odds+'%';
+  $('auroraWhen').textContent=odds==null?'—':odds+'%';
+  $('auroraDetail').textContent=state.kp==null?'NOAA Kp loading…':`Kp ${state.kp.toFixed(1)} · latitude ${Math.abs(state.lat).toFixed(1)}°`;
+  $('auroraTitle').textContent=odds>=65?'Aurora likely':odds>=35?'Aurora possible':'Aurora unlikely';
+  $('auroraText').textContent=odds>=65?'Find a dark northern horizon. Give your eyes 15 minutes and use phone night mode.':odds>=35?'Check a dark northern horizon after midnight. A phone camera may see more than your eyes.':'Geomagnetic activity is quiet for this latitude. ISS and Moon are the better show.';
+  $('moonPhase').textContent=Math.round(moon.illum*100)+'%';
+  $('moonWhen').textContent=moon.name;
+  $('moonTitle').textContent=moon.name;
+  $('moonDetail').textContent=`${moon.name} · ${moon.age.toFixed(1)} days old`;
+  $('moonText').textContent=moon.illum>.75?'Bright moonlight will wash out faint meteors and aurora. ISS still wins.':moon.illum<.25?'Dark-sky bonus. Faint stars, meteors and aurora have a real chance.':'Moderate moonlight. Bright passes and planets still look great.';
+  renderEvents(score,odds,moon);
+}
+function renderEvents(score,odds,moon){
+  const now=new Date();
+  const rows=[];
+  if(state.issPass) rows.push({t:state.issPass.peak,title:'ISS flyover',text:`Peak ${Math.round(state.issPass.maxEl)}° toward ${state.issPass.direction}. Start looking 2 minutes early.`,odds:Math.round(clamp(state.issPass.maxEl,20,98))+'% view',color:'var(--gold)'});
+  rows.push({t:new Date(now.getTime()+3*3600e3),title:'Aurora check',text:odds>=35?'Dark northern horizon. Phone night mode first, eyes second.':'Quiet geomagnetic field. Quick check only if you are already out.',odds:(odds??'—')+'%',color:'var(--violet)'});
+  rows.push({t:new Date(now.getTime()+5*3600e3),title:moon.name,text:moon.illum<.3?'Dark-sky window for stars and meteors.':'Moonlight shapes the sky tonight; bright objects win.',odds:Math.round(moon.illum*100)+'% lit',color:'var(--sky)'});
+  rows.push({t:new Date(now.getTime()+24*3600e3),title:'Tomorrow’s best minute',text:'Premium ranks ISS, aurora, Starlink trains, launches and meteors into one alert.',odds:'$0.99',color:'var(--coral)'});
+  $('events').innerHTML=rows.sort((a,b)=>a.t-b.t).map(r=>`
+    <div class="event"><time>${fmtTime(r.t)}<br><span style="color:var(--muted);font-size:11px">${fmtDay(r.t)}</span></time>
+    <span class="dot" style="background:${r.color}"></span><div><b>${r.title}</b><p>${r.text}</p></div><span class="odds">${r.odds}</span></div>`).join('');
+}
+
+// ---------- Globe ----------
+const canvas=$('globe');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(42,1,.1,100);
+const earthGroup=new THREE.Group(); scene.add(earthGroup);
+const R=1, POLAR=.99665; // 6356.8 / 6378.1 km
+const texLoader=new THREE.TextureLoader(); texLoader.setCrossOrigin('anonymous');
+const dayTex=texLoader.load('https://unpkg.com/three-globe@2.31.0/example/img/earth-blue-marble.jpg');
+const nightTex=texLoader.load('https://unpkg.com/three-globe@2.31.0/example/img/earth-night.jpg');
+dayTex.colorSpace=THREE.SRGBColorSpace; nightTex.colorSpace=THREE.SRGBColorSpace;
+const earthMat=new THREE.ShaderMaterial({
+  uniforms:{dayMap:{value:dayTex},nightMap:{value:nightTex},sunDir:{value:new THREE.Vector3(1,.25,.4).normalize()}},
+  vertexShader:`varying vec2 vUv; varying vec3 vNormal; varying vec3 vWorld;
+    void main(){vUv=uv; vNormal=normalize(mat3(modelMatrix)*normal); vec4 w=modelMatrix*vec4(position,1.0); vWorld=w.xyz; gl_Position=projectionMatrix*viewMatrix*w;}`,
+  fragmentShader:`uniform sampler2D dayMap; uniform sampler2D nightMap; uniform vec3 sunDir;
+    varying vec2 vUv; varying vec3 vNormal; varying vec3 vWorld;
+    void main(){
+      vec3 n=normalize(vNormal);
+      float sunDot=dot(n,normalize(sunDir));
+      float dayMix=smoothstep(-0.12,0.28,sunDot);
+      vec3 day=texture2D(dayMap,vUv).rgb*(0.35+0.85*clamp(sunDot,0.0,1.0));
+      vec3 night=texture2D(nightMap,vUv).rgb*1.25+vec3(0.012,0.02,0.045);
+      vec3 col=mix(night,day,dayMix);
+      float fres=pow(1.0-abs(dot(n,normalize(cameraPosition-vWorld))),2.6);
+      col+=vec3(0.22,0.55,1.0)*fres*0.55;
+      gl_FragColor=vec4(col,1.0);
+    }`
+});
+const earth=new THREE.Mesh(new THREE.SphereGeometry(R,96,96),earthMat);
+earth.scale.set(1,POLAR,1); // real oblate shape
+earthGroup.add(earth);
+const atmo=new THREE.Mesh(new THREE.SphereGeometry(R*1.035,96,96),new THREE.ShaderMaterial({
+  transparent:true,side:THREE.BackSide,depthWrite:false,
+  vertexShader:`varying vec3 vNormal; void main(){vNormal=normalize(normalMatrix*normal); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+  fragmentShader:`varying vec3 vNormal; void main(){float i=pow(0.72-dot(vNormal,vec3(0,0,1.0)),3.0); gl_FragColor=vec4(0.25,0.65,1.0,1.0)*i*1.4;}`
+}));
+atmo.scale.set(1,POLAR,1); earthGroup.add(atmo);
+
+// stars
+{
+  const n=1400,pos=new Float32Array(n*3);
+  for(let i=0;i<n;i++){const r=18+Math.random()*22,t=Math.random()*Math.PI*2,p=Math.acos(2*Math.random()-1);
+    pos[i*3]=r*Math.sin(p)*Math.cos(t);pos[i*3+1]=r*Math.cos(p);pos[i*3+2]=r*Math.sin(p)*Math.sin(t);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xfff3d6,size:.035,transparent:true,opacity:.85})));
+}
+function latLonToVec(lat,lon,altKm=0){
+  const r=R*(1+altKm/6371);
+  const phi=rad(90-lat), theta=rad(lon+180);
+  return new THREE.Vector3(-r*Math.sin(phi)*Math.cos(theta), r*Math.cos(phi)*POLAR, r*Math.sin(phi)*Math.sin(theta));
+}
+let userMarker=null,userRing=null;
+function placeUserMarker(){
+  if(userMarker){earthGroup.remove(userMarker);earthGroup.remove(userRing)}
+  const p=latLonToVec(state.lat,state.lon,18);
+  userMarker=new THREE.Mesh(new THREE.SphereGeometry(.018,20,20),new THREE.MeshBasicMaterial({color:0xff6b4a}));
+  userMarker.position.copy(p); earthGroup.add(userMarker);
+  userRing=new THREE.Mesh(new THREE.RingGeometry(.035,.043,48),new THREE.MeshBasicMaterial({color:0xff6b4a,transparent:true,opacity:.85,side:THREE.DoubleSide}));
+  userRing.position.copy(p); userRing.lookAt(p.clone().multiplyScalar(2)); earthGroup.add(userRing);
+}
+placeUserMarker();
+
+let satPoints=null,satPositions=null,issTrail=null,selectedTrail=null;
+const satColors={station:new THREE.Color(0xffb52e),visual:new THREE.Color(0x37e6a0),starlink:new THREE.Color(0x59c7ff)};
+function buildSatLayer(){
+  if(satPoints){earthGroup.remove(satPoints);satPoints.geometry.dispose()}
+  const n=state.sats.length;
+  satPositions=new Float32Array(n*3);
+  const colors=new Float32Array(n*3);
+  state.sats.forEach((s,i)=>{const c=satColors[s.group]||satColors.visual;colors.set([c.r,c.g,c.b],i*3)});
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.BufferAttribute(satPositions,3));
+  g.setAttribute('color',new THREE.BufferAttribute(colors,3));
+  satPoints=new THREE.Points(g,new THREE.PointsMaterial({size:.021,vertexColors:true,transparent:true,opacity:.95,depthWrite:false}));
+  earthGroup.add(satPoints);
+}
+function trailFor(sat,color,opacity){
+  if(!sat?.satrec) return null;
+  const pts=[];const now=Date.now();
+  for(let m=-45;m<=45;m+=2){
+    const d=new Date(now+m*60000);
+    const pv=satellite.propagate(sat.satrec,d);
+    if(!pv.position) continue;
+    const gmst=satellite.gstime(d);
+    const geo=satellite.eciToGeodetic(pv.position,gmst);
+    pts.push(latLonToVec(deg(geo.latitude),deg(geo.longitude),geo.height));
+  }
+  const g=new THREE.BufferGeometry().setFromPoints(pts);
+  return new THREE.Line(g,new THREE.LineBasicMaterial({color,transparent:true,opacity}));
+}
+function refreshTrails(){
+  if(issTrail){earthGroup.remove(issTrail);issTrail.geometry.dispose()}
+  if(selectedTrail){earthGroup.remove(selectedTrail);selectedTrail.geometry.dispose()}
+  const iss=state.sats.find(s=>/ISS \(ZARYA\)/.test(s.name))||state.sats[0];
+  issTrail=trailFor(iss,0xffb52e,.75); if(issTrail)earthGroup.add(issTrail);
+  if(state.selected&&state.selected!==iss){selectedTrail=trailFor(state.selected,0xff6b4a,.9);if(selectedTrail)earthGroup.add(selectedTrail)}
+}
+function sunDirection(date=new Date()){
+  const start=Date.UTC(date.getUTCFullYear(),0,0);
+  const day=(date.getTime()-start)/86400000;
+  const decl=rad(-23.44*Math.cos(2*Math.PI*(day+10)/365));
+  const utcHours=date.getUTCHours()+date.getUTCMinutes()/60;
+  const lon=180-utcHours*15;
+  return latLonToVec(deg(decl),lon,0).normalize();
+}
+function resize(){
+  const r=canvas.parentElement.getBoundingClientRect();
+  renderer.setSize(r.width,r.height,false);
+  camera.aspect=r.width/r.height;camera.updateProjectionMatrix();
+}
+addEventListener('resize',resize);resize();
+
+let pointerDist=0;
+canvas.addEventListener('pointerdown',e=>{state.dragging=true;state.lastX=e.clientX;state.lastY=e.clientY;canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointermove',e=>{
+  if(!state.dragging)return;
+  state.rotY+=(e.clientX-state.lastX)*.005;
+  state.rotX=clamp(state.rotX+(e.clientY-state.lastY)*.004,-1.15,1.15);
+  state.lastX=e.clientX;state.lastY=e.clientY;state.follow=false;
+});
+canvas.addEventListener('pointerup',()=>state.dragging=false);
+canvas.addEventListener('wheel',e=>{e.preventDefault();state.zoom=clamp(state.zoom+e.deltaY*.0016,2.05,4.6)},{passive:false});
+canvas.addEventListener('touchmove',e=>{
+  if(e.touches.length===2){
+    const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+    if(pointerDist) state.zoom=clamp(state.zoom-(d-pointerDist)*.004,2.05,4.6);
+    pointerDist=d;
+  }
+},{passive:true});
+canvas.addEventListener('touchend',()=>pointerDist=0);
+$('zoomIn').onclick=()=>state.zoom=clamp(state.zoom-.28,2.05,4.6);
+$('zoomOut').onclick=()=>state.zoom=clamp(state.zoom+.28,2.05,4.6);
+$('followBtn').onclick=()=>{state.follow=!state.follow;toastMsg(state.follow?'Following ISS live':'Free globe view')};
+
+function animate(){
+  requestAnimationFrame(animate);
+  const now=new Date();
+  earthMat.uniforms.sunDir.value.copy(sunDirection(now)).applyEuler(new THREE.Euler(state.rotX,state.rotY,0));
+  if(!state.dragging&&!state.follow) state.rotY+=state.velY;
+  earthGroup.rotation.set(state.rotX,state.rotY,0);
+  camera.position.set(0,0,state.zoom);camera.lookAt(0,0,0);
+  if(userRing){const s=1+Math.sin(Date.now()/420)*.16;userRing.scale.set(s,s,s)}
+  renderer.render(scene,camera);
+}
+animate();
+
+// ---------- Satellite data ----------
+async function fetchTLE(url,group,limit){
+  const res=await fetch(url);
+  if(!res.ok) throw new Error(url+' '+res.status);
+  const text=await res.text();
+  const lines=text.trim().split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  const out=[];
+  for(let i=0;i+2<lines.length&&out.length<limit;i+=3){
+    try{out.push({name:lines[i],group,satrec:satellite.twoline2satrec(lines[i+1],lines[i+2])})}catch(e){}
+  }
+  return out;
+}
+function fallbackSats(){
+  // Public ISS TLE fallback shape only if network fails; positions still propagate.
+  const tle=[['ISS (ZARYA)','1 25544U 98067A   26360.50000000  .00016717  00000-0  10270-3 0  9000','2 25544  51.6400 208.9163 0006703  69.9862  25.2906 15.49560532    10']];
+  return tle.map(x=>({name:x[0],group:'station',satrec:satellite.twoline2satrec(x[1],x[2])}));
+}
+async function loadSats(){
+  try{
+    const [stations,visual,starlink]=await Promise.allSettled([
+      fetchTLE('https://celestrak.org/NORAD/elements/gp.php?GROUP=stations&FORMAT=tle','station',40),
+      fetchTLE('https://celestrak.org/NORAD/elements/gp.php?GROUP=visual&FORMAT=tle','visual',180),
+      fetchTLE('https://celestrak.org/NORAD/elements/gp.php?GROUP=starlink&FORMAT=tle','starlink',260)
+    ]);
+    state.sats=[stations,visual,starlink].flatMap(r=>r.status==='fulfilled'?r.value:[]);
+    if(!state.sats.length) throw new Error('No TLE');
+    $('dataStatus').textContent='Live orbital elements loaded. Positions refresh every second with SGP4.';
+  }catch(e){
+    state.sats=fallbackSats();
+    $('dataStatus').textContent='Live feed blocked here, so demo orbit is shown. On the public site CelesTrak loads directly.';
+  }
+  state.selected=state.sats.find(s=>/ISS \(ZARYA\)/.test(s.name))||state.sats[0];
+  $('satCount').textContent=`${state.sats.length.toLocaleString()} satellites live`;
+  buildSatLayer();refreshTrails();updateSatPositions();findIssPass();updateScore();
+}
+function satGeo(sat,date=new Date()){
+  const pv=satellite.propagate(sat.satrec,date);
+  if(!pv.position) return null;
+  const gmst=satellite.gstime(date);
+  const geo=satellite.eciToGeodetic(pv.position,gmst);
+  return {lat:deg(geo.latitude),lon:deg(geo.longitude),alt:geo.height,vel:pv.velocity?Math.hypot(pv.velocity.x,pv.velocity.y,pv.velocity.z):null};
+}
+function updateSatPositions(){
+  if(!satPositions) return;
+  const now=new Date();
+  state.sats.forEach((s,i)=>{
+    const g=satGeo(s,now);
+    if(!g){satPositions.set([0,0,0],i*3);return}
+    s.geo=g;
+    const v=latLonToVec(g.lat,g.lon,g.alt);
+    satPositions.set([v.x,v.y,v.z],i*3);
+  });
+  satPoints.geometry.attributes.position.needsUpdate=true;
+  const sel=state.selected;
+  if(sel?.geo){
+    $('selectedName').textContent=sel.name;
+    $('selectedDetail').textContent=`${Math.abs(sel.geo.lat).toFixed(1)}° ${sel.geo.lat>=0?'N':'S'}, ${Math.abs(sel.geo.lon).toFixed(1)}° ${sel.geo.lon>=0?'E':'W'} · ${Math.round(sel.geo.alt)} km up${sel.geo.vel?` · ${sel.geo.vel.toFixed(1)} km/s`:''}`;
+    if(state.follow){
+      state.rotY=rad(-sel.geo.lon)-Math.PI/2;
+      state.rotX=clamp(rad(sel.geo.lat)*.55,-.9,.9);
+    }
+  }
+  $('clock').textContent=`Live · ${now.toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit',second:'2-digit'})} · ${state.place}`;
+}
+setInterval(()=>{updateSatPositions()},1000);
+setInterval(()=>{refreshTrails()},60000);
+
+function lookAngles(sat,date){
+  const pv=satellite.propagate(sat.satrec,date);
+  if(!pv.position) return null;
+  const gmst=satellite.gstime(date);
+  const ecf=satellite.eciToEcf(pv.position,gmst);
+  const observer={latitude:rad(state.lat),longitude:rad(state.lon),height:.05};
+  const look=satellite.ecfToLookAngles(observer,ecf);
+  return {az:deg(look.azimuth),el:deg(look.elevation),range:look.rangeSat};
+}
+function compass(az){
+  const dirs=['N','NE','E','SE','S','SW','W','NW'];
+  return dirs[Math.round(((az%360)+360)%360/45)%8];
+}
+function findIssPass(){
+  const iss=state.sats.find(s=>/ISS \(ZARYA\)/.test(s.name));
+  if(!iss) return;
+  let best=null,current=null;
+  const start=Date.now();
+  for(let m=0;m<=36*60;m+=1){
+    const d=new Date(start+m*60000);
+    const look=lookAngles(iss,d);
+    if(!look) continue;
+    if(look.el>10){
+      if(!current) current={start:d,peak:d,maxEl:look.el,az:look.az};
+      if(look.el>current.maxEl){current.maxEl=look.el;current.peak=d;current.az=look.az}
+    }else if(current){
+      current.end=d;
+      if(!best||current.maxEl>best.maxEl) best=current;
+      if(best.maxEl>35) break;
+      current=null;
+    }
+  }
+  if(current&&(!best||current.maxEl>best.maxEl)) best=current;
+  state.issPass=best?{...best,direction:compass(best.az)}:null;
+  $('issNext').textContent=best?fmtTime(best.peak):'—';
+  $('issDetail').textContent=best?`${fmtDay(best.peak)} · ${Math.round(best.maxEl)}° high · look ${compass(best.az)}`:'No pass above 10° in 36h';
+}
+async function loadKp(){
+  try{
+    const res=await fetch('https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json');
+    const data=await res.json();
+    const rows=data.slice(1).filter(r=>r[1]!==''&&r[1]!=null);
+    state.kp=parseFloat(rows[rows.length-1][1]);
+  }catch(e){state.kp=2.3;$('auroraDetail').textContent='Demo Kp shown; NOAA feed blocked here.'}
+  updateScore();
+}
+
+// ---------- UI ----------
+$('city').addEventListener('change',e=>{
+  const [lat,lon,place]=e.target.value.split(',');
+  state.lat=+lat;state.lon=+lon;state.place=place;
+  placeUserMarker();findIssPass();updateScore();
+  state.rotY=rad(-state.lon)-Math.PI/2;state.rotX=clamp(rad(state.lat)*.5,-.9,.9);
+  toastMsg(`Sky set to ${place}`);
+});
+$('locateBtn').onclick=()=>{
+  if(!navigator.geolocation){toastMsg('Location is not available in this browser');return}
+  navigator.geolocation.getCurrentPosition(p=>{
+    state.lat=p.coords.latitude;state.lon=p.coords.longitude;state.place='Your location';
+    placeUserMarker();findIssPass();updateScore();
+    state.rotY=rad(-state.lon)-Math.PI/2;state.rotX=clamp(rad(state.lat)*.5,-.9,.9);
+    toastMsg('Your sky is set');
+  },()=>toastMsg('Location permission was not granted'));
+};
+$('alertBtn').onclick=async()=>{
+  if('Notification' in window){
+    const perm=await Notification.requestPermission();
+    if(perm==='granted'){new Notification('SkyTonight alerts on',{body:`We will watch ${state.place} for the best sky minute.`});toastMsg('Alerts on for this device');return}
+  }
+  toastMsg('Alert saved in demo. Premium sends real push alerts.');
+  localStorage.setItem('skytonight-alert',JSON.stringify({place:state.place,lat:state.lat,lon:state.lon}));
+};
+document.querySelectorAll('[data-scroll]').forEach(b=>b.onclick=()=>document.querySelector(b.dataset.scroll)?.scrollIntoView({behavior:'smooth'}));
+const openPremium=()=>$('premiumModal').classList.add('open');
+$('premiumBtn').onclick=openPremium;$('premiumTop').onclick=openPremium;
+$('closeModal').onclick=()=>$('premiumModal').classList.remove('open');
+$('premiumModal').addEventListener('click',e=>{if(e.target.id==='premiumModal')e.target.classList.remove('open')});
+$('waitlistForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const email=$('email').value.trim();
+  localStorage.setItem('skytonight-premium-waitlist',JSON.stringify({email,price:'0.99',place:state.place,at:new Date().toISOString()}));
+  $('waitlistMsg').textContent=`You are on the $0.99 Premium waitlist for ${state.place}. No card taken today.`;
+  toastMsg('Premium waitlist saved — $0.99/month launch price');
+});
+canvas.addEventListener('click',e=>{
+  // Pick nearest projected satellite in screen space.
+  if(!state.sats.length)return;
+  const rect=canvas.getBoundingClientRect();
+  const mx=e.clientX-rect.left,my=e.clientY-rect.top;
+  let best=null,bestD=42;
+  const v=new THREE.Vector3();
+  state.sats.forEach(s=>{
+    if(!s.geo)return;
+    v.copy(latLonToVec(s.geo.lat,s.geo.lon,s.geo.alt)).applyEuler(earthGroup.rotation).project(camera);
+    if(v.z>1)return;
+    const x=(v.x*.5+.5)*rect.width,y=(-v.y*.5+.5)*rect.height;
+    const d=Math.hypot(x-mx,y-my);
+    if(d<bestD){bestD=d;best=s}
+  });
+  if(best){state.selected=best;refreshTrails();updateSatPositions();toastMsg(`Selected ${best.name}`)}
+});
+
+state.moon=moonInfo();
+updateScore();
+loadSats();
+loadKp();
+</script>
+</body>
+</html>
