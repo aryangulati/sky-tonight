@@ -950,10 +950,10 @@ $('alertBtn').onclick=async()=>{
   localStorage.setItem('skytonight-alert',JSON.stringify({place:state.place,lat:state.lat,lon:state.lon}));
 };
 document.querySelectorAll('[data-scroll]').forEach(b=>b.onclick=()=>document.querySelector(b.dataset.scroll)?.scrollIntoView({behavior:'smooth'}));
-const openPremium=()=>$('premiumModal').classList.add('open');
+const openPremium=()=>$('premiumModal').classList.add('show');
 $('premiumBtn').onclick=openPremium;$('premiumTop').onclick=openPremium;
-$('closeModal').onclick=()=>$('premiumModal').classList.remove('open');
-$('premiumModal').addEventListener('click',e=>{if(e.target.id==='premiumModal')e.target.classList.remove('open')});
+$('closeModal').onclick=()=>$('premiumModal').classList.remove('show');
+$('premiumModal').addEventListener('click',e=>{if(e.target.id==='premiumModal')e.target.classList.remove('show')});
 $('waitlistForm').addEventListener('submit',e=>{
   e.preventDefault();
   const email=$('email').value.trim();
@@ -1004,21 +1004,23 @@ const FIREBASE_CONFIG={
   appId:"1:668737229069:web:c3dd4759588137267f6044"
 };
 let authMode='signin', firebaseAuth=null;
+function openAuth(){$('authModal').classList.add('show');$('authMsg').textContent=''}
 async function initFirebase(){
   if(!FIREBASE_CONFIG||firebaseAuth) return firebaseAuth;
-  const [{initializeApp},{getAuth,GoogleAuthProvider,OAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,onAuthStateChanged}]=await Promise.all([
+  const [{initializeApp},{getAuth,GoogleAuthProvider,OAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInWithEmailAndPassword,createUserWithEmailAndPassword,onAuthStateChanged}]=await Promise.all([
     import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),
     import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js')
   ]);
   const app=initializeApp(FIREBASE_CONFIG);
-  firebaseAuth={auth:getAuth(app),GoogleAuthProvider,OAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword};
+  firebaseAuth={auth:getAuth(app),GoogleAuthProvider,OAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,signInWithEmailAndPassword,createUserWithEmailAndPassword};
+  getRedirectResult(firebaseAuth.auth).then(r=>{if(r?.user)setSignedIn(r.user.displayName||r.user.email,'google')}).catch(e=>{const m=$('authMsg');if(m)m.textContent=e.message});
   onAuthStateChanged(firebaseAuth.auth,user=>{currentUser=user;if(user)setSignedIn(user.displayName||user.email||'Sky watcher',user.providerData?.[0]?.providerId||'firebase')});
   return firebaseAuth;
 }
 function setSignedIn(name,provider){localStorage.setItem('skytonight-entered','true');$('welcome')?.classList.remove('show');
   localStorage.setItem('skytonight-user',JSON.stringify({name,provider,at:new Date().toISOString()}));
   $('authTop').textContent='● '+String(name).split('@')[0].slice(0,16);
-  $('authModal').classList.remove('open');
+  $('authModal').classList.remove('show');
   toastMsg(`Welcome, ${String(name).split('@')[0]}`);
 }
 
@@ -1040,11 +1042,17 @@ async function providerSignIn(kind){
     if(kind==='apple'){provider.addScope('email');provider.addScope('name')}
     const result=await fb.signInWithPopup(fb.auth,provider);
     setSignedIn(result.user.displayName||result.user.email,kind);
-  }catch(e){$('authMsg').textContent=kind==='apple'?'Apple sign-in is pending Apple Developer setup. Google and user ID are live.':e.message}
+  }catch(e){
+    if(kind==='google'&&/popup|blocked|cancelled|closed/i.test(e.code+' '+e.message)){
+      $('authMsg').textContent='Popup blocked — redirecting to Google…';
+      await fb.signInWithRedirect(fb.auth,new fb.GoogleAuthProvider());return;
+    }
+    $('authMsg').textContent=kind==='apple'?'Apple sign-in is pending Apple Developer setup. Google and user ID are live.':e.message
+  }
 }
-$('authTop').onclick=()=>$('authModal').classList.add('open');
-$('closeAuth').onclick=()=>$('authModal').classList.remove('open');
-$('authModal').addEventListener('click',e=>{if(e.target.id==='authModal')e.target.classList.remove('open')});
+$('authTop').onclick=()=>$('authModal').classList.add('show');
+$('closeAuth').onclick=()=>$('authModal').classList.remove('show');
+$('authModal').addEventListener('click',e=>{if(e.target.id==='authModal')e.target.classList.remove('show')});
 $('googleBtn').onclick=()=>providerSignIn('google');
 $('appleBtn').onclick=()=>providerSignIn('apple');
 $('authSwitch').onclick=()=>{
