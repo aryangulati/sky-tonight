@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SkyTonight — The sky, beautifully timed.</title>
 <meta name="description" content="Live satellites on a real-shape Earth. ISS, aurora, Starlink trains, launches and meteors — one beautiful minute every night. Premium $0.99/month.">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
+<link rel="preconnect" href="https://celestrak.org" crossorigin><link rel="dns-prefetch" href="https://celestrak.org"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 *{box-sizing:border-box}
@@ -567,15 +567,34 @@ animate();
 
 // ---------- Satellite data ----------
 async function fetchTLE(url,group,limit){
-  const res=await fetch(url);
-  if(!res.ok) throw new Error(url+' '+res.status);
-  const text=await res.text();
-  const lines=text.trim().split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  const cacheKey='skytonight-tle-'+group;
+  let text=null;
+  try{
+    const cached=JSON.parse(localStorage.getItem(cacheKey)||'null');
+    if(cached&&Date.now()-cached.at<12*3600000)text=cached.text;
+  }catch(e){}
+  if(!text){
+    const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),5000);
+    try{
+      const res=await fetch(url,{signal:ctrl.signal,cache:'force-cache'});
+      if(!res.ok)throw new Error(url+' '+res.status);
+      text=await res.text();
+      try{localStorage.setItem(cacheKey,JSON.stringify({at:Date.now(),text:text.slice(0,900000)}))}catch(e){}
+    }finally{clearTimeout(timer)}
+  }
+  const lines=text.trim().split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
   const out=[];
-  for(let i=0;i+2<lines.length&&out.length<limit;i+=3){
+  const step=group==='starlink'?Math.max(1,Math.floor(lines.length/3/limit)):1;
+  for(let i=0;i+2<lines.length&&out.length<limit;i+=3*step){
     try{out.push({name:lines[i],group,satrec:satellite.twoline2satrec(lines[i+1],lines[i+2])})}catch(e){}
   }
   return out;
+}
+function renderSats(message){
+  state.selected=state.sats.find(s=>/ISS \(ZARYA\)/.test(s.name))||state.sats[0];
+  $('satCount').textContent=`${state.sats.length.toLocaleString()} satellites live`;
+  if(message)$('dataStatus').textContent=message;
+  buildSatLayer();refreshTrails();updateSatPositions();findIssPass();updateScore();
 }
 function fallbackSats(){
   // Public ISS TLE fallback shape only if network fails; positions still propagate.
@@ -583,22 +602,29 @@ function fallbackSats(){
   return tle.map(x=>({name:x[0],group:'station',satrec:satellite.twoline2satrec(x[1],x[2])}));
 }
 async function loadSats(){
+  const t0=performance.now();
+  state.sats=fallbackSats();renderSats('ISS shown instantly. Loading full live catalogue…');
   try{
-    const [stations,visual,starlink]=await Promise.allSettled([
+    // Fast path: stations + visual are small. Render immediately.
+    const [stations,visual]=await Promise.allSettled([
       fetchTLE('https://celestrak.org/NORAD/elements/gp.php?GROUP=stations&FORMAT=tle','station',40),
-      fetchTLE('https://celestrak.org/NORAD/elements/gp.php?GROUP=visual&FORMAT=tle','visual',180),
-      fetchTLE('https://celestrak.org/NORAD/elements/gp.php?GROUP=starlink&FORMAT=tle','starlink',260)
+      fetchTLE('https://celestrak.org/NORAD/elements/gp.php?GROUP=visual&FORMAT=tle','visual',140)
     ]);
-    state.sats=[stations,visual,starlink].flatMap(r=>r.status==='fulfilled'?r.value:[]);
-    if(!state.sats.length) throw new Error('No TLE');
-    $('dataStatus').textContent='Live orbital elements loaded. Positions refresh every second with SGP4.';
+    state.sats=[stations,visual].flatMap(r=>r.status==='fulfilled'?r.value:[]);
+    if(!state.sats.length)throw new Error('No TLE');
+    renderSats(`Live satellites loaded in ${Math.max(1,Math.round(performance.now()-t0))} ms. Starlink loading in background…`);
+    // Slow path: Starlink catalogue is huge, never block first paint on it.
+    const loadStarlink=async()=>{
+      try{
+        const starlink=await fetchTLE('https://celestrak.org/NORAD/elements/gp.php?GROUP=starlink&FORMAT=tle','starlink',180);
+        if(starlink.length){state.sats=[...state.sats,...starlink];renderSats('Live orbital elements loaded. Positions refresh every second with SGP4.')}
+      }catch(e){$('dataStatus').textContent='ISS + bright satellites live. Starlink catalogue is slow right now.'}
+    };
+    if('requestIdleCallback' in window)requestIdleCallback(loadStarlink,{timeout:4000});else setTimeout(loadStarlink,1200);
   }catch(e){
     state.sats=fallbackSats();
-    $('dataStatus').textContent='Live feed blocked here, so demo orbit is shown. On the public site CelesTrak loads directly.';
+    renderSats('Live feed slow, showing ISS fallback orbit. Refresh for full catalogue.');
   }
-  state.selected=state.sats.find(s=>/ISS \(ZARYA\)/.test(s.name))||state.sats[0];
-  $('satCount').textContent=`${state.sats.length.toLocaleString()} satellites live`;
-  buildSatLayer();refreshTrails();updateSatPositions();findIssPass();updateScore();
 }
 function satGeo(sat,date=new Date()){
   const pv=satellite.propagate(sat.satrec,date);
@@ -807,7 +833,7 @@ async function loadCloudGrid(){
   }catch(e){}
   userMapMarker?.setLatLng([state.lat,state.lon]);
 }
-setTimeout(initDarkMap,600);
+setTimeout(()=>{const el=$('darkMap');if(!el)return;new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){initDarkMap();o.disconnect()}}).observe(el)},600);
 async function loadLaunches(){
   try{
     const cache=JSON.parse(localStorage.getItem('skytonight-launches')||'null');
@@ -851,7 +877,7 @@ function findStarlinkTrain(){
   $('trainWhen').textContent=best.length>=8?'Check dusk':'Later';
 }
 setInterval(findStarlinkTrain,15000);
-loadLaunches();nextMeteor();
+nextMeteor();setTimeout(loadLaunches,2500);
 $('pushBtn').onclick=async()=>{
   try{
     if(!('serviceWorker' in navigator)||!('PushManager' in window))throw new Error('Push is not supported in this browser. On iPhone, add SkyTonight to Home Screen first.');
