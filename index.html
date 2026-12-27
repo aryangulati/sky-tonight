@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SkyTonight — What is worth seeing above you tonight?</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <meta name="description" content="Live satellites on a real-shape Earth, ISS passes, aurora odds, moonlight and the one sky moment worth going outside for.">
 <style>
 :root{
@@ -109,6 +111,22 @@ select{border:1.5px solid var(--ink);border-radius:999px;background:#fffaf0;padd
 .price{text-align:center;border:1.5px solid rgba(255,248,234,.35);border-radius:28px;padding:22px;min-width:230px;background:rgba(255,248,234,.07)}
 .price b{font-family:Georgia,serif;font-size:58px;line-height:1}
 .price span{display:block;color:#d8d2c4;margin:6px 0 16px}
+.featureGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.featurePanel{padding:22px}
+.featurePanel h3{font-family:Georgia,serif;font-size:34px;line-height:1;letter-spacing:-.035em;margin:10px 0}
+.featurePanel p{color:#4b463d;line-height:1.55}
+.compass{width:150px;height:150px;border:2px solid var(--ink);border-radius:50%;margin:16px auto;position:relative;background:radial-gradient(circle,#fffaf0 0 58%,rgba(55,230,160,.25) 59% 100%);box-shadow:5px 5px 0 var(--ink)}
+.compass b{position:absolute;font-size:12px;letter-spacing:.12em}
+.compass .n{top:8px;left:50%;transform:translateX(-50%)}.compass .s{bottom:8px;left:50%;transform:translateX(-50%)}.compass .e{right:10px;top:50%;transform:translateY(-50%)}.compass .w{left:10px;top:50%;transform:translateY(-50%)}
+.needle{position:absolute;left:50%;top:50%;width:4px;height:58px;background:var(--coral);border-radius:99px;transform-origin:50% 100%;transform:translate(-50%,-100%) rotate(0deg)}
+.needle:after{content:"";position:absolute;left:50%;top:-12px;transform:translateX(-50%);border:8px solid transparent;border-bottom-color:var(--coral)}
+#darkMap{height:420px;border:1.5px solid var(--ink);border-radius:24px;overflow:hidden;background:#0b1020}
+.toggleRow{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:13px 0;border-top:1px solid var(--line)}
+.toggleRow b{display:block}.toggleRow span{color:var(--muted);font-size:13px;line-height:1.4}
+.switch{width:58px;height:32px;border:2px solid var(--ink);border-radius:999px;background:#fffaf0;position:relative;flex:0 0 auto}
+.switch:after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border:2px solid var(--ink);border-radius:50%;background:#fff;transition:.18s}
+.switch.on{background:var(--aurora)}.switch.on:after{left:27px}
+@media(max-width:900px){.featureGrid{grid-template-columns:1fr}#darkMap{height:340px}}
 .footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:13px;padding:22px 4px 0;line-height:1.5}
 .modal{position:fixed;inset:0;background:rgba(16,19,31,.58);display:none;place-items:center;padding:18px;z-index:20;backdrop-filter:blur(8px)}
 .modal.open{display:grid}
@@ -278,6 +296,47 @@ select{border:1.5px solid var(--ink);border-radius:999px;background:#fffaf0;padd
     <div class="sectionHead"><h2>Next 7 nights</h2><p>Retention loop: check tomorrow before you forget tonight. Score blends moonlight, cloud forecast and geomagnetic activity.</p></div>
     <div class="cards" id="weekStrip" style="grid-template-columns:repeat(7,1fr)"></div>
   </section>
+  
+  <section class="section featureGrid" id="photoMinute">
+    <div class="panel featurePanel">
+      <span class="tag" style="display:inline-block;border:1.5px solid var(--ink);border-radius:999px;padding:5px 9px;font-size:10px;letter-spacing:.16em;text-transform:uppercase;font-weight:950;background:#fffaf0">Photo Minute mode</span>
+      <h3 id="photoTitle">Your perfect phone shot</h3>
+      <p id="photoText">We turn the next pass into direction, elevation, countdown and camera settings.</p>
+      <div class="compass" aria-label="Compass"><b class="n">N</b><b class="e">E</b><b class="s">S</b><b class="w">W</b><div class="needle" id="needle"></div></div>
+      <div class="miniGrid">
+        <div class="mini"><small>Direction</small><b id="photoDir">—</b><span id="photoAz">Azimuth —</span></div>
+        <div class="mini"><small>Elevation</small><b id="photoEl">—</b><span>Above horizon</span></div>
+        <div class="mini"><small>Countdown</small><b id="photoCount">—</b><span id="photoWhen">—</span></div>
+      </div>
+      <p id="cameraTips"><b>Phone settings:</b> Night mode on, flash off, tap sky to focus, lower exposure, use 1x lens, brace phone, start video 30 seconds before peak.</p>
+      <button class="btn primary" id="compassBtn">Enable phone compass</button>
+    </div>
+
+    <div class="panel featurePanel">
+      <span class="tag" style="display:inline-block;border:1.5px solid var(--ink);border-radius:999px;padding:5px 9px;font-size:10px;letter-spacing:.16em;text-transform:uppercase;font-weight:950;background:#fffaf0">Dedicated alerts</span>
+      <h3>Only alert me for this</h3>
+      <p>Choose your sky. Preferences save to your account when signed in.</p>
+      <div id="alertToggles"></div>
+      <button class="btn gold" id="pushBtn" style="margin-top:16px">Enable real push alerts</button>
+      <p id="pushStatus" style="font-size:13px"></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="sectionHead"><h2>Dark-sky map with clouds</h2><p>NASA Black Marble city lights show light pollution. Coloured circles are live cloud-cover forecast points around you. Darker + clearer = better.</p></div>
+    <div class="panel" style="padding:14px"><div id="darkMap"></div>
+    <p style="color:var(--muted);font-size:13px;line-height:1.5;margin:12px 4px 2px">Map: OpenStreetMap + NASA GIBS VIIRS Black Marble. Cloud points: Open-Meteo forecast grid. Click map to set your sky place.</p></div>
+  </section>
+
+  <section class="section">
+    <div class="sectionHead"><h2>Trains, launches & meteors</h2><p>Dedicated feeds, not generic alerts.</p></div>
+    <div class="cards">
+      <article class="panel card c1"><span class="tag">Starlink train</span><h3 id="trainTitle">Checking trains</h3><p id="trainText">Looking for clustered Starlink satellites that may pass as a train.</p><div class="when"><span>Next</span><b id="trainWhen">—</b></div></article>
+      <article class="panel card c2"><span class="tag">Launch</span><h3 id="launchTitle">Next launch</h3><p id="launchText">Loading Launch Library 2 upcoming launches.</p><div class="when"><span>NET</span><b id="launchWhen">—</b></div></article>
+      <article class="panel card c3"><span class="tag">Meteor</span><h3 id="meteorTitle">Next shower</h3><p id="meteorText">Checking major meteor shower calendar.</p><div class="when"><span>Peak</span><b id="meteorWhen">—</b></div></article>
+      <article class="panel card c4"><span class="tag">Aurora</span><h3 id="auroraAlertTitle">Aurora alert</h3><p id="auroraAlertText">Wake-up only when odds cross your threshold.</p><div class="when"><span>Threshold</span><b>50%+</b></div></article>
+    </div>
+  </section>
   <section class="section premium">
     <div>
       <div class="kicker" style="color:#ffd98a">SkyTonight Premium</div>
@@ -337,6 +396,7 @@ select{border:1.5px solid var(--ink);border-radius:999px;background:#fffaf0;padd
 </div>
 <div class="toast" id="toast"></div>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/satellite.js@5.0.0/dist/satellite.min.js"></script>
 <script>
@@ -737,6 +797,133 @@ $('shareBtn').onclick=async()=>{
   toastMsg('Tonight card copied — share it anywhere');
 };
 renderSavedPlaces();
+
+
+// ---------- Photo Minute, dark map, dedicated alerts, push ----------
+const alertPrefs=JSON.parse(localStorage.getItem('skytonight-alert-prefs')||'{"iss":true,"aurora":true,"starlink":true,"launch":true,"meteor":true}');
+function renderAlertToggles(){
+  const items=[['iss','ISS flyover','Bright station pass above 25°'],['aurora','Aurora wake-up','Only when odds are 50% or higher'],['starlink','Starlink train','Clustered satellites in a line'],['launch','Rocket launch','Upcoming launch window reminders'],['meteor','Meteor shower','Peak night and dark-sky window']];
+  $('alertToggles').innerHTML=items.map(([k,t,d])=>`<div class="toggleRow"><div><b>${t}</b><span>${d}</span></div><button class="switch ${alertPrefs[k]?'on':''}" data-alert="${k}" aria-label="Toggle ${t}"></button></div>`).join('');
+  document.querySelectorAll('[data-alert]').forEach(b=>b.onclick=()=>{
+    alertPrefs[b.dataset.alert]=!alertPrefs[b.dataset.alert];
+    localStorage.setItem('skytonight-alert-prefs',JSON.stringify(alertPrefs));
+    saveUserData('alertPrefs',alertPrefs);
+    renderAlertToggles();toastMsg(`${b.dataset.alert} alerts ${alertPrefs[b.dataset.alert]?'on':'off'}`);
+  });
+}
+renderAlertToggles();
+function updatePhotoMinute(){
+  if(!state.issPass)return;
+  $('photoDir').textContent=state.issPass.direction;
+  $('photoAz').textContent=`Azimuth ${Math.round(state.issPass.az)}°`;
+  $('photoEl').textContent=Math.round(state.issPass.maxEl)+'°';
+  $('photoWhen').textContent=`${fmtDay(state.issPass.peak)} ${fmtTime(state.issPass.peak)}`;
+  $('needle').style.transform=`translate(-50%,-100%) rotate(${state.issPass.az}deg)`;
+  $('photoText').textContent=`Face ${state.issPass.direction}, tilt phone up ${Math.round(state.issPass.maxEl)}°, start recording 30 seconds before ${fmtTime(state.issPass.peak)}.`;
+  $('auroraAlertText').textContent=`Current aurora odds ${auroraOdds()??'—'}%. Wake-up threshold 50% for ${state.place}.`;
+}
+setInterval(()=>{updatePhotoMinute();$('photoCount').textContent=$('countdown').textContent},1000);
+$('compassBtn').onclick=async()=>{
+  try{
+    if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission)await DeviceOrientationEvent.requestPermission();
+    addEventListener('deviceorientation',e=>{
+      const heading=e.webkitCompassHeading??(e.alpha!=null?360-e.alpha:null);
+      if(heading!=null&&state.issPass)$('needle').style.transform=`translate(-50%,-100%) rotate(${state.issPass.az-heading}deg)`;
+    },{passive:true});
+    toastMsg('Compass on — needle points to ISS direction');
+  }catch(e){toastMsg('Compass permission was not granted')}
+};
+let darkMap=null,cloudLayer=null,userMapMarker=null;
+function initDarkMap(){
+  if(darkMap||typeof L==='undefined')return;
+  darkMap=L.map('darkMap',{scrollWheelZoom:false}).setView([state.lat,state.lon],7);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(darkMap);
+  L.tileLayer('https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpg',{attribution:'NASA GIBS VIIRS Black Marble',opacity:.72,maxZoom:8}).addTo(darkMap);
+  cloudLayer=L.layerGroup().addTo(darkMap);
+  userMapMarker=L.circleMarker([state.lat,state.lon],{radius:9,color:'#ff6b4a',weight:3,fillOpacity:.9}).addTo(darkMap);
+  darkMap.on('click',e=>{
+    state.lat=e.latlng.lat;state.lon=e.latlng.lng;state.place='Map place';
+    placeUserMarker();findIssPass();loadCloud();loadCloudGrid();updateScore();
+    userMapMarker.setLatLng(e.latlng);toastMsg('Sky place set from dark-sky map');
+  });
+  loadCloudGrid();
+}
+async function loadCloudGrid(){
+  if(!darkMap)return;
+  cloudLayer.clearLayers();
+  const points=[];
+  for(let dlat=-1;dlat<=1;dlat+=.5)for(let dlon=-1;dlon<=1;dlon+=.5)points.push([state.lat+dlat,state.lon+dlon]);
+  try{
+    const lats=points.map(p=>p[0].toFixed(3)).join(','),lons=points.map(p=>p[1].toFixed(3)).join(',');
+    const data=await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&hourly=cloud_cover&forecast_days=1&timezone=auto`)).json();
+    const arr=Array.isArray(data)?data:[data];
+    arr.forEach((d,i)=>{
+      const cloud=d.hourly.cloud_cover[0]??50;
+      const color=cloud<25?'#37e6a0':cloud<60?'#ffb52e':'#ff6b4a';
+      L.circle(points[i],{radius:18000,color,weight:1,fillColor:color,fillOpacity:.28}).addTo(cloudLayer).bindTooltip(`${Math.round(cloud)}% cloud`);
+    });
+  }catch(e){}
+  userMapMarker?.setLatLng([state.lat,state.lon]);
+}
+setTimeout(initDarkMap,600);
+async function loadLaunches(){
+  try{
+    const cache=JSON.parse(localStorage.getItem('skytonight-launches')||'null');
+    let results=cache&&Date.now()-cache.at<3600000?cache.results:null;
+    if(!results){
+      const data=await (await fetch('https://lldev.thespacedevs.com/2.3.0/launches/upcoming/?limit=5&mode=list')).json();
+      results=data.results||[];
+      localStorage.setItem('skytonight-launches',JSON.stringify({at:Date.now(),results}));
+    }
+    const next=results[0];
+    if(next){
+      $('launchTitle').textContent=next.name.split('|')[0].trim();
+      $('launchText').textContent=next.name;
+      $('launchWhen').textContent=`${fmtDay(new Date(next.net))} ${fmtTime(new Date(next.net))}`;
+    }
+  }catch(e){$('launchText').textContent='Launch feed rate-limited. Try again later.'}
+}
+function nextMeteor(){
+  const showers=[['Quadrantids',1,3,110],['Lyrids',4,22,18],['Eta Aquariids',5,6,50],['Perseids',8,12,100],['Orionids',10,21,20],['Leonids',11,17,15],['Geminids',12,14,150],['Ursids',12,22,10]];
+  const now=new Date();let best=null;
+  showers.forEach(([name,m,d,zhr])=>{
+    let date=new Date(now.getFullYear(),m-1,d,23,0);
+    if(date<now)date=new Date(now.getFullYear()+1,m-1,d,23,0);
+    if(!best||date<best.date)best={name,date,zhr};
+  });
+  $('meteorTitle').textContent=best.name;
+  $('meteorText').textContent=`Up to about ${best.zhr} meteors/hour at peak in dark skies. Moon and clouds decide real view.`;
+  $('meteorWhen').textContent=fmtDay(best.date);
+}
+function findStarlinkTrain(){
+  const starlinks=state.sats.filter(s=>s.group==='starlink'&&s.geo);
+  if(starlinks.length<8){$('trainText').textContent='Starlink sample loading from live orbital data.';return}
+  // Cluster by similar latitude/longitude now: a visible train proxy.
+  let best=null;
+  starlinks.forEach(a=>{
+    const near=starlinks.filter(b=>Math.abs(b.geo.lat-a.geo.lat)<3&&Math.abs(b.geo.lon-a.geo.lon)<12);
+    if(!best||near.length>best.length)best=near;
+  });
+  $('trainTitle').textContent=best.length>=8?'Train cluster found':'No tight train now';
+  $('trainText').textContent=`${best.length} Starlink satellites are clustered in the live sample. Best viewing is shortly after launch, at dusk/dawn, when satellites are sunlit and sky is dark.`;
+  $('trainWhen').textContent=best.length>=8?'Check dusk':'Later';
+}
+setInterval(findStarlinkTrain,15000);
+loadLaunches();nextMeteor();
+$('pushBtn').onclick=async()=>{
+  try{
+    if(!('serviceWorker' in navigator)||!('PushManager' in window))throw new Error('Push is not supported in this browser. On iPhone, add SkyTonight to Home Screen first.');
+    const perm=await Notification.requestPermission();
+    if(perm!=='granted')throw new Error('Notification permission was not granted.');
+    const reg=await navigator.serviceWorker.register('sw.js');
+    await reg.showNotification('SkyTonight alerts on',{body:`We will watch ${state.place} for ISS, aurora, Starlink trains, launches and meteors.`,icon:'icon.svg'});
+    const sub=await reg.pushManager.getSubscription();
+    $('pushStatus').textContent=sub?'Push subscription active on this device.':'Notifications enabled on this device. Server subscription activates when VAPID sender is deployed.';
+    saveUserData('push',{enabled:true,place:state.place,lat:state.lat,lon:state.lon,prefs:alertPrefs,subscription:sub?JSON.parse(JSON.stringify(sub)):null});
+    toastMsg('Push alerts enabled on this device');
+  }catch(e){$('pushStatus').textContent=e.message;toastMsg(e.message)}
+};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 // ---------- UI ----------
 $('city').addEventListener('change',e=>{

@@ -49,3 +49,13 @@ GitHub Pages: https://aryangulati.github.io/sky-tonight/
 4. Dark-sky spots and light-pollution layer
 5. Starlink trains, launches, meteors, eclipses
 6. Premium checkout after waitlist validation: web Stripe first ($0.99/month hook, $9.99/year push), app-store subscriptions later
+
+## New launch features
+
+- Photo Minute mode: compass needle, direction, elevation, countdown, phone camera settings
+- Dark-sky map with NASA GIBS VIIRS Black Marble light-pollution tiles + Open-Meteo cloud grid
+- Starlink train cluster check from live orbital sample
+- Rocket launch feed from Launch Library 2
+- Meteor shower calendar
+- Dedicated alert toggles: ISS, aurora, Starlink, launch, meteor
+- Web push service worker + subscription storage; sender server code in `worker/push-server.js`
