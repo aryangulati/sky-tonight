@@ -119,6 +119,14 @@ select{border:1.5px solid var(--ink);border-radius:999px;background:#fffaf0;padd
 .close{position:absolute;right:16px;top:16px;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--ink);background:#fffaf0;font-weight:950}
 .emailRow{display:flex;gap:9px;margin-top:18px}
 .emailRow input{flex:1;min-width:0;border:1.5px solid var(--ink);border-radius:999px;padding:13px 16px;background:#fffaf0;font:inherit}
+.authBtn{width:100%;display:flex;align-items:center;justify-content:center;gap:11px;border:1.5px solid var(--ink);border-radius:999px;padding:14px 16px;font-weight:900;background:#fffaf0;box-shadow:3px 3px 0 var(--ink);margin-top:10px}
+.authBtn.apple{background:#000;color:#fff}
+.authBtn .g{font-family:Georgia,serif;font-size:22px;line-height:1}
+.divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;margin:20px 0 4px}
+.divider:before,.divider:after{content:"";height:1px;background:var(--line);flex:1}
+.authForm{display:grid;gap:10px;margin-top:12px}
+.authForm input{border:1.5px solid var(--ink);border-radius:999px;padding:13px 16px;background:#fffaf0;font:inherit;width:100%}
+.authSwitch{background:none;border:0;color:var(--violet);font-weight:900;text-decoration:underline}
 .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,80px);background:var(--ink);color:#fff8ea;border-radius:999px;padding:13px 18px;font-weight:850;box-shadow:0 18px 50px rgba(0,0,0,.28);transition:.25s;z-index:30;max-width:92vw;text-align:center}
 .toast.show{transform:translate(-50%,0)}
 @media(max-width:1050px){
@@ -142,6 +150,7 @@ select{border:1.5px solid var(--ink);border-radius:999px;background:#fffaf0;padd
     <nav class="nav">
       <button class="pill" data-scroll="#tonight">Tonight</button>
       <button class="pill" data-scroll="#timeline">Timeline</button>
+      <button class="btn" id="authTop">Sign in</button>
       <button class="btn gold" id="premiumTop">Premium $0.99</button>
     </nav>
   </header>
@@ -294,6 +303,25 @@ select{border:1.5px solid var(--ink);border-radius:999px;background:#fffaf0;padd
       <button class="btn primary" type="submit">Join $0.99 waitlist</button>
     </form>
     <p id="waitlistMsg" style="font-size:13px"></p>
+  </div>
+</div>
+
+<div class="modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="modalCard">
+    <button class="close" id="closeAuth" aria-label="Close">×</button>
+    <div class="kicker">Your sky, saved</div>
+    <h2 id="authTitle">Sign in to SkyTonight</h2>
+    <p>Use Google, Apple, or your own user ID. Saved places, alerts and Premium follow you on every device.</p>
+    <button class="authBtn" id="googleBtn"><span class="g">G</span> Continue with Google</button>
+    <button class="authBtn apple" id="appleBtn"><span style="font-size:20px"></span> Continue with Apple</button>
+    <div class="divider">or user ID</div>
+    <form class="authForm" id="authForm">
+      <input id="authUser" autocomplete="username" placeholder="User ID or email" required>
+      <input id="authPass" type="password" autocomplete="current-password" placeholder="Password" minlength="6" required>
+      <button class="btn primary" type="submit" id="authSubmit">Sign in with user ID</button>
+    </form>
+    <p style="font-size:13px"><span id="authSwitchText">New here?</span> <button class="authSwitch" id="authSwitch" type="button">Create user ID</button></p>
+    <p id="authMsg" style="font-size:13px"></p>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -685,6 +713,65 @@ canvas.addEventListener('click',e=>{
   });
   if(best){state.selected=best;refreshTrails();updateSatPositions();toastMsg(`Selected ${best.name}`)}
 });
+
+
+// ---------- Auth: Google + Apple + User ID ----------
+// Paste the sky-tonight Firebase web config here after creating the free Spark project.
+// Until then the UI runs in local demo mode and never sends passwords anywhere.
+const FIREBASE_CONFIG=null; // {apiKey:"",authDomain:"",projectId:"",appId:""}
+let authMode='signin', firebaseAuth=null;
+async function initFirebase(){
+  if(!FIREBASE_CONFIG||firebaseAuth) return firebaseAuth;
+  const [{initializeApp},{getAuth,GoogleAuthProvider,OAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,onAuthStateChanged}]=await Promise.all([
+    import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),
+    import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js')
+  ]);
+  const app=initializeApp(FIREBASE_CONFIG);
+  firebaseAuth={auth:getAuth(app),GoogleAuthProvider,OAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword};
+  onAuthStateChanged(firebaseAuth.auth,user=>{if(user)setSignedIn(user.displayName||user.email||'Sky watcher',user.providerData?.[0]?.providerId||'firebase')});
+  return firebaseAuth;
+}
+function setSignedIn(name,provider){
+  localStorage.setItem('skytonight-user',JSON.stringify({name,provider,at:new Date().toISOString()}));
+  $('authTop').textContent='● '+String(name).split('@')[0].slice(0,16);
+  $('authModal').classList.remove('open');
+  toastMsg(`Welcome, ${String(name).split('@')[0]}`);
+}
+async function providerSignIn(kind){
+  const fb=await initFirebase().catch(()=>null);
+  if(!fb){setSignedIn(kind==='google'?'Google demo user':'Apple demo user',kind+'-demo');$('authMsg').textContent='Demo mode: connect Firebase to make this real.';return}
+  try{
+    const provider=kind==='google'?new fb.GoogleAuthProvider():new fb.OAuthProvider('apple.com');
+    if(kind==='apple'){provider.addScope('email');provider.addScope('name')}
+    const result=await fb.signInWithPopup(fb.auth,provider);
+    setSignedIn(result.user.displayName||result.user.email,kind);
+  }catch(e){$('authMsg').textContent=e.message}
+}
+$('authTop').onclick=()=>$('authModal').classList.add('open');
+$('closeAuth').onclick=()=>$('authModal').classList.remove('open');
+$('authModal').addEventListener('click',e=>{if(e.target.id==='authModal')e.target.classList.remove('open')});
+$('googleBtn').onclick=()=>providerSignIn('google');
+$('appleBtn').onclick=()=>providerSignIn('apple');
+$('authSwitch').onclick=()=>{
+  authMode=authMode==='signin'?'signup':'signin';
+  $('authSubmit').textContent=authMode==='signin'?'Sign in with user ID':'Create user ID';
+  $('authSwitchText').textContent=authMode==='signin'?'New here?':'Already have a user ID?';
+  $('authSwitch').textContent=authMode==='signin'?'Create user ID':'Sign in';
+  $('authPass').autocomplete=authMode==='signin'?'current-password':'new-password';
+};
+$('authForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const user=$('authUser').value.trim(), pass=$('authPass').value;
+  const email=user.includes('@')?user:`${user.toLowerCase().replace(/[^a-z0-9._-]/g,'')}@users.skytonight.app`;
+  const fb=await initFirebase().catch(()=>null);
+  if(!fb){setSignedIn(user,'userid-demo');return}
+  try{
+    const fn=authMode==='signin'?fb.signInWithEmailAndPassword:fb.createUserWithEmailAndPassword;
+    const result=await fn(fb.auth,email,pass);
+    setSignedIn(user,'userid');
+  }catch(err){$('authMsg').textContent=err.message}
+});
+try{const saved=JSON.parse(localStorage.getItem('skytonight-user')||'null');if(saved?.name)$('authTop').textContent='● '+String(saved.name).split('@')[0].slice(0,16)}catch(e){}
 
 state.moon=moonInfo();
 updateScore();

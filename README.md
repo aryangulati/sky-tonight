@@ -21,6 +21,7 @@ GitHub Pages: https://aryangulati.github.io/sky-tonight/
 - NOAA planetary Kp index translated into aurora odds by latitude
 - Moon phase and moonlight impact
 - Premium launch price: **$0.99/month** waitlist, no card taken in demo
+- Sign-in UI for all three: **Google, Apple, and user ID/password** (Firebase Auth-ready; local demo mode until the free Spark project config is added)
 
 ## Data sources
 
@@ -38,7 +39,7 @@ GitHub Pages: https://aryangulati.github.io/sky-tonight/
 
 ## Roadmap
 
-1. Firebase Google login + saved places
+1. Firebase project + Google/Apple/user-ID login + saved places
 2. Push alerts for best minute only
 3. Photo mode: direction, elevation, countdown, phone settings
 4. Dark-sky spots and light-pollution layer
