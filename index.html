@@ -2,549 +2,346 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>SkyTonight — What is worth seeing above you tonight?</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SkyTonight — The sky, beautifully timed.</title>
+<meta name="description" content="Live satellites on a real-shape Earth. ISS, aurora, Starlink trains, launches and meteors — one beautiful minute every night. Premium $0.99/month.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<meta name="description" content="Live satellites on a real-shape Earth, ISS passes, aurora odds, moonlight and the one sky moment worth going outside for.">
 <style>
-:root{
-  --paper:#f4efe4; --paper2:#ebe2cf; --ink:#10131f; --muted:#666052;
-  --aurora:#37e6a0; --violet:#7c5cff; --coral:#ff6b4a; --gold:#ffb52e; --sky:#59c7ff;
-  --card:rgba(255,252,244,.78); --line:rgba(16,19,31,.14);
-  --shadow:0 24px 70px rgba(38,32,18,.18);
-}
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
-body{
-  background:
-    radial-gradient(900px 520px at 82% -10%,rgba(124,92,255,.20),transparent 60%),
-    radial-gradient(760px 480px at -10% 18%,rgba(55,230,160,.22),transparent 58%),
-    radial-gradient(620px 420px at 55% 110%,rgba(255,181,46,.18),transparent 60%),
-    linear-gradient(180deg,#f7f2e7,#efe6d3);
-  overflow-x:hidden;
-}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;
-  background-image:radial-gradient(rgba(16,19,31,.16) .7px,transparent .8px);background-size:22px 22px;mix-blend-mode:multiply}
-a{color:inherit}
-button{font:inherit;cursor:pointer}
-.wrap{max-width:1440px;margin:0 auto;padding:18px clamp(14px,3vw,38px) 34px;position:relative}
-.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:6px 2px 18px}
-.brand{display:flex;align-items:center;gap:12px}
-.mark{width:46px;height:46px;border:2px solid var(--ink);border-radius:50% 46% 52% 48%;display:grid;place-items:center;background:conic-gradient(from 210deg,var(--aurora),var(--sky),var(--violet),var(--coral),var(--gold),var(--aurora));box-shadow:4px 4px 0 var(--ink)}
-.mark span{width:18px;height:18px;background:var(--paper);border:2px solid var(--ink);border-radius:50%}
-.brand h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(28px,4vw,46px);line-height:.9;margin:0;letter-spacing:-.04em}
-.brand small{display:block;font-family:Inter,sans-serif;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-top:5px}
-.nav{display:flex;gap:9px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
-.pill,.btn{border:1.5px solid var(--ink);background:rgba(255,252,244,.82);color:var(--ink);border-radius:999px;padding:10px 15px;font-weight:750;box-shadow:3px 3px 0 rgba(16,19,31,.9);transition:.18s}
-.pill:hover,.btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 rgba(16,19,31,.9)}
-.btn.primary{background:var(--ink);color:#fff8ea}
-.btn.gold{background:var(--gold)}
-.hero{display:grid;grid-template-columns:minmax(320px,.82fr) minmax(520px,1.35fr);gap:20px;align-items:stretch}
-.panel{background:var(--card);border:1.5px solid var(--ink);border-radius:34px;box-shadow:var(--shadow);backdrop-filter:blur(14px);overflow:hidden}
-.intro{padding:clamp(22px,3.4vw,42px);position:relative}
-.kicker{font-size:11px;letter-spacing:.24em;text-transform:uppercase;font-weight:900;color:#5b5344}
-.intro h2{font-family:Georgia,'Times New Roman',serif;font-size:clamp(44px,6.2vw,86px);line-height:.88;letter-spacing:-.055em;margin:16px 0 18px}
-.intro h2 em{font-style:italic;color:var(--violet)}
-.intro p{font-size:clamp(16px,1.6vw,20px);line-height:1.55;color:#3d3a33;max-width:34rem}
-.scoreRow{display:flex;gap:14px;align-items:center;margin:26px 0}
-.score{width:118px;height:118px;flex:0 0 auto;border:2px solid var(--ink);border-radius:50%;display:grid;place-items:center;background:
-  conic-gradient(var(--aurora) calc(var(--p)*1%),rgba(16,19,31,.10) 0);position:relative;box-shadow:5px 5px 0 var(--ink)}
-.score:before{content:"";position:absolute;inset:10px;background:var(--paper);border:1.5px solid var(--ink);border-radius:50%}
-.score b{position:relative;font-family:Georgia,serif;font-size:40px;line-height:1}
-.score small{position:relative;display:block;text-align:center;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
-.verdict h3{margin:0 0 6px;font-size:24px;letter-spacing:-.02em}
-.verdict p{margin:0;font-size:15px;color:var(--muted);line-height:1.45}
-.controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:22px}
-select{border:1.5px solid var(--ink);border-radius:999px;background:#fffaf0;padding:10px 14px;font-weight:750;box-shadow:3px 3px 0 var(--ink)}
-.miniGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:24px}
-.mini{border:1px solid var(--line);border-radius:20px;padding:14px;background:rgba(255,255,255,.42)}
-.mini small{display:block;color:var(--muted);font-size:10px;letter-spacing:.16em;text-transform:uppercase;font-weight:900;margin-bottom:7px}
-.mini b{font-size:20px;letter-spacing:-.02em}
-.mini span{display:block;color:var(--muted);font-size:12px;margin-top:3px;line-height:1.35}
-.globePanel{position:relative;min-height:680px;background:
-  radial-gradient(700px 500px at 50% 42%,rgba(89,199,255,.28),transparent 62%),
-  linear-gradient(160deg,#12172b,#1d2547 48%,#0b1020);color:#fff8ea}
-#globe{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-.globeHud{position:absolute;left:18px;right:18px;top:18px;display:flex;justify-content:space-between;gap:12px;pointer-events:none;z-index:3}
-.hudCard{pointer-events:auto;background:rgba(10,14,28,.58);border:1px solid rgba(255,248,234,.22);border-radius:22px;padding:13px 15px;backdrop-filter:blur(12px);max-width:340px}
-.hudCard small{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#b9c4e8;font-weight:900}
-.hudCard b{display:block;font-size:20px;margin-top:4px;letter-spacing:-.02em}
-.hudCard p{margin:5px 0 0;color:#d8def5;font-size:13px;line-height:1.4}
-.liveDot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--aurora);box-shadow:0 0 0 0 rgba(55,230,160,.7);animation:pulse 1.8s infinite;margin-right:7px}
-@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(55,230,160,0)}100%{box-shadow:0 0 0 0 rgba(55,230,160,0)}}
-.legend{position:absolute;left:18px;bottom:18px;z-index:3;display:flex;gap:8px;flex-wrap:wrap;max-width:620px}
-.chip{border:1px solid rgba(255,248,234,.24);background:rgba(10,14,28,.55);color:#fff8ea;border-radius:999px;padding:8px 11px;font-size:12px;font-weight:800;backdrop-filter:blur(10px)}
-.chip i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px}
-.globeTools{position:absolute;right:18px;bottom:18px;z-index:3;display:flex;gap:8px}
-.iconBtn{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,248,234,.3);background:rgba(10,14,28,.62);color:#fff8ea;font-size:20px;font-weight:900;backdrop-filter:blur(10px)}
-.shapeNote{position:absolute;right:18px;top:118px;z-index:3;writing-mode:vertical-rl;letter-spacing:.18em;text-transform:uppercase;font-size:10px;color:rgba(255,248,234,.72);font-weight:900}
-.section{margin-top:20px}
-.sectionHead{display:flex;justify-content:space-between;align-items:end;gap:16px;margin:28px 4px 14px}
-.sectionHead h2{font-family:Georgia,serif;font-size:clamp(34px,4.6vw,58px);line-height:.95;letter-spacing:-.045em;margin:0}
-.sectionHead p{color:var(--muted);max-width:34rem;line-height:1.5;margin:0}
-.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-.card{padding:20px;min-height:230px;position:relative}
-.card .tag{display:inline-block;border:1.5px solid var(--ink);border-radius:999px;padding:5px 9px;font-size:10px;letter-spacing:.16em;text-transform:uppercase;font-weight:950;background:#fffaf0}
-.card h3{font-family:Georgia,serif;font-size:31px;line-height:1;letter-spacing:-.035em;margin:18px 0 10px}
-.card p{color:#4b463d;line-height:1.5;margin:0}
-.card .when{position:absolute;left:20px;right:20px;bottom:18px;display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:13px;font-weight:900}
-.card .when span{color:var(--muted);font-weight:700}
-.card.c1{background:linear-gradient(150deg,rgba(55,230,160,.34),rgba(255,252,244,.82))}
-.card.c2{background:linear-gradient(150deg,rgba(124,92,255,.28),rgba(255,252,244,.82))}
-.card.c3{background:linear-gradient(150deg,rgba(255,181,46,.36),rgba(255,252,244,.82))}
-.card.c4{background:linear-gradient(150deg,rgba(89,199,255,.32),rgba(255,252,244,.82))}
-.lock{position:absolute;right:16px;top:16px;background:var(--ink);color:#fff8ea;border-radius:999px;padding:6px 9px;font-size:11px;font-weight:950}
-.timeline{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}
-.timelinePanel{padding:22px}
-.timelinePanel h3{margin:0 0 16px;font-size:22px;letter-spacing:-.02em}
-.event{display:grid;grid-template-columns:82px 18px 1fr auto;gap:12px;align-items:start;padding:14px 0;border-top:1px solid var(--line)}
-.event:first-of-type{border-top:0}
-.event time{font-weight:950}
-.dot{width:13px;height:13px;border:2px solid var(--ink);border-radius:50%;margin-top:4px;background:var(--gold)}
-.event b{display:block}
-.event p{margin:3px 0 0;color:var(--muted);font-size:13px;line-height:1.4}
-.event .odds{font-weight:950;color:var(--violet)}
-.premium{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;padding:clamp(22px,3vw,36px);background:var(--ink);color:#fff8ea;border-radius:34px;border:1.5px solid var(--ink);box-shadow:8px 8px 0 rgba(16,19,31,.22)}
-.premium h2{font-family:Georgia,serif;font-size:clamp(38px,5vw,68px);line-height:.92;letter-spacing:-.045em;margin:8px 0 12px}
-.premium p{color:#d8d2c4;line-height:1.55;max-width:44rem;margin:0}
-.price{text-align:center;border:1.5px solid rgba(255,248,234,.35);border-radius:28px;padding:22px;min-width:230px;background:rgba(255,248,234,.07)}
-.price b{font-family:Georgia,serif;font-size:58px;line-height:1}
-.price span{display:block;color:#d8d2c4;margin:6px 0 16px}
-.featureGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.featurePanel{padding:22px}
-.featurePanel h3{font-family:Georgia,serif;font-size:34px;line-height:1;letter-spacing:-.035em;margin:10px 0}
-.featurePanel p{color:#4b463d;line-height:1.55}
-.compass{width:150px;height:150px;border:2px solid var(--ink);border-radius:50%;margin:16px auto;position:relative;background:radial-gradient(circle,#fffaf0 0 58%,rgba(55,230,160,.25) 59% 100%);box-shadow:5px 5px 0 var(--ink)}
-.compass b{position:absolute;font-size:12px;letter-spacing:.12em}
-.compass .n{top:8px;left:50%;transform:translateX(-50%)}.compass .s{bottom:8px;left:50%;transform:translateX(-50%)}.compass .e{right:10px;top:50%;transform:translateY(-50%)}.compass .w{left:10px;top:50%;transform:translateY(-50%)}
-.needle{position:absolute;left:50%;top:50%;width:4px;height:58px;background:var(--coral);border-radius:99px;transform-origin:50% 100%;transform:translate(-50%,-100%) rotate(0deg)}
-.needle:after{content:"";position:absolute;left:50%;top:-12px;transform:translateX(-50%);border:8px solid transparent;border-bottom-color:var(--coral)}
-#darkMap{height:420px;border:1.5px solid var(--ink);border-radius:24px;overflow:hidden;background:#0b1020}
-.toggleRow{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:13px 0;border-top:1px solid var(--line)}
-.toggleRow b{display:block}.toggleRow span{color:var(--muted);font-size:13px;line-height:1.4}
-.switch{width:58px;height:32px;border:2px solid var(--ink);border-radius:999px;background:#fffaf0;position:relative;flex:0 0 auto}
-.switch:after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border:2px solid var(--ink);border-radius:50%;background:#fff;transition:.18s}
-.switch.on{background:var(--aurora)}.switch.on:after{left:27px}
-@media(max-width:900px){.featureGrid{grid-template-columns:1fr}#darkMap{height:340px}}
-
-.welcome{position:fixed;inset:0;z-index:80;background:radial-gradient(circle at 18% 12%,rgba(55,230,160,.55),transparent 34%),radial-gradient(circle at 85% 18%,rgba(89,199,255,.5),transparent 34%),radial-gradient(circle at 70% 90%,rgba(255,181,46,.45),transparent 38%),#10131f;color:#fff8ea;display:none;overflow:auto}
-.welcome.show{display:block}
-.welcomeInner{max-width:1180px;margin:0 auto;padding:28px 22px 44px;min-height:100%;display:flex;flex-direction:column}
-.welcomeNav{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
-.welcomeGrid{display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:center;flex:1;padding:42px 0}
-.welcome h1{font-family:Georgia,serif;font-size:clamp(54px,9vw,118px);line-height:.88;letter-spacing:-.065em;margin:18px 0}
-.welcome h1 em{color:var(--aurora);font-style:italic}
-.welcome p{color:#e8dfca;font-size:clamp(16px,2.2vw,21px);line-height:1.55;max-width:650px}
-.welcomeCard{background:rgba(255,248,234,.96);color:var(--ink);border:2px solid var(--ink);border-radius:30px;padding:24px;box-shadow:10px 10px 0 rgba(0,0,0,.35)}
-.welcomeCard h2{font-family:Georgia,serif;font-size:38px;line-height:1;letter-spacing:-.04em;margin:8px 0 12px}
-.planCompare{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
-.planBox{border:1.5px solid var(--ink);border-radius:20px;padding:16px;background:#fffaf0}
-.planBox.premiumBox{background:linear-gradient(145deg,#fff3bf,#ffe3d3)}
-.planBox b{font-size:22px}.planBox ul{margin:10px 0 0;padding-left:18px;line-height:1.55;color:#4b463d}
-.welcomeActions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
-.dashboardBar{display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap;margin:18px 0 0;padding:16px 18px}
-.dashboardBar h2{font-family:Georgia,serif;font-size:clamp(28px,4vw,44px);letter-spacing:-.04em;margin:4px 0}
-.planPill{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--ink);border-radius:999px;padding:7px 11px;background:#fffaf0;font-weight:950;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
-.planPill.premium{background:var(--gold)}
-.premiumWrap{position:relative}
-.lockOverlay{position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;background:rgba(244,239,228,.58);backdrop-filter:blur(5px);border-radius:28px}
-body:not(.is-premium) .premiumWrap .lockOverlay{display:flex}
-body:not(.is-premium) .premiumWrap .lockable{filter:saturate(.75);pointer-events:none;user-select:none}
-.lockCard{background:#fffaf0;border:2px solid var(--ink);border-radius:26px;padding:24px;max-width:520px;box-shadow:7px 7px 0 var(--ink)}
-.lockCard h3{font-family:Georgia,serif;font-size:36px;letter-spacing:-.04em;margin:8px 0}
-.lockCard p{color:#4b463d;line-height:1.55}
-@media(max-width:900px){
-  .welcomeGrid{grid-template-columns:1fr;padding:28px 0}
-  .planCompare{grid-template-columns:1fr}
-  .cards{grid-template-columns:1fr!important}
-  #weekStrip{grid-template-columns:repeat(2,1fr)!important}
-  .miniGrid{grid-template-columns:1fr 1fr!important}
-  .top{position:sticky;top:0;z-index:40;background:rgba(244,239,228,.92);backdrop-filter:blur(10px);padding:12px 0}
-  .nav{gap:8px}.nav a{display:none}.nav .btn{padding:10px 12px}
-  .hero{padding-top:24px}.globePanel{min-height:420px}
-  .sectionHead{display:block}.sectionHead p{margin-top:10px}
-  .premiumGrid{grid-template-columns:1fr!important}
-  .footer{display:block}.footer div{margin:10px 0}
-}
-@media(max-width:560px){
-  .wrap{padding:0 14px 44px}.miniGrid{grid-template-columns:1fr!important}
-  #weekStrip{grid-template-columns:1fr!important}
-  .welcomeInner{padding:20px 14px 34px}.welcomeCard{padding:18px;border-radius:24px}
-  .welcomeActions .btn{width:100%;justify-content:center}
-  .controls .btn,.controls select{width:100%}
-  .globePanel{min-height:360px}.scoreNum{font-size:76px}
-  .dashboardBar{align-items:flex-start}.dashboardBar .btn{width:100%}
-}
-.footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:13px;padding:22px 4px 0;line-height:1.5}
-.modal{position:fixed;inset:0;background:rgba(16,19,31,.58);display:none;place-items:center;padding:18px;z-index:20;backdrop-filter:blur(8px)}
-.modal.open{display:grid}
-.modalCard{max-width:560px;width:100%;background:var(--paper);border:2px solid var(--ink);border-radius:32px;box-shadow:10px 10px 0 var(--ink);padding:28px;position:relative}
-.modalCard h2{font-family:Georgia,serif;font-size:44px;line-height:.95;letter-spacing:-.04em;margin:8px 0 12px}
-.modalCard p{color:#4b463d;line-height:1.55}
-.modalCard ul{line-height:1.8;padding-left:20px}
-.close{position:absolute;right:16px;top:16px;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--ink);background:#fffaf0;font-weight:950}
-.emailRow{display:flex;gap:9px;margin-top:18px}
-.emailRow input{flex:1;min-width:0;border:1.5px solid var(--ink);border-radius:999px;padding:13px 16px;background:#fffaf0;font:inherit}
-.authBtn{width:100%;display:flex;align-items:center;justify-content:center;gap:11px;border:1.5px solid var(--ink);border-radius:999px;padding:14px 16px;font-weight:900;background:#fffaf0;box-shadow:3px 3px 0 var(--ink);margin-top:10px}
-.authBtn.apple{background:#000;color:#fff}
-.authBtn .g{font-family:Georgia,serif;font-size:22px;line-height:1}
-.divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;margin:20px 0 4px}
-.divider:before,.divider:after{content:"";height:1px;background:var(--line);flex:1}
-.authForm{display:grid;gap:10px;margin-top:12px}
-.authForm input{border:1.5px solid var(--ink);border-radius:999px;padding:13px 16px;background:#fffaf0;font:inherit;width:100%}
-.authSwitch{background:none;border:0;color:var(--violet);font-weight:900;text-decoration:underline}
-.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,80px);background:var(--ink);color:#fff8ea;border-radius:999px;padding:13px 18px;font-weight:850;box-shadow:0 18px 50px rgba(0,0,0,.28);transition:.25s;z-index:30;max-width:92vw;text-align:center}
-.toast.show{transform:translate(-50%,0)}
-@media(max-width:1050px){
-  .hero{grid-template-columns:1fr}.globePanel{min-height:620px}.cards{grid-template-columns:repeat(2,1fr)}.timeline{grid-template-columns:1fr}
-}
-@media(max-width:680px){
-  .top{align-items:flex-start}.nav .pill{display:none}.intro{padding:24px}.miniGrid{grid-template-columns:1fr 1fr 1fr}.mini{padding:11px}.mini b{font-size:16px}
-  .globePanel{min-height:560px;border-radius:28px}.hudCard{max-width:250px}.hudCard:last-child{display:none}.shapeNote{display:none}
-  .cards{grid-template-columns:1fr}.premium{grid-template-columns:1fr}.price{min-width:0}.sectionHead{display:block}.sectionHead p{margin-top:10px}
-  .score{width:96px;height:96px}.score b{font-size:32px}.event{grid-template-columns:70px 14px 1fr}.event .odds{display:none}
-}
-
-/* ===== Apple-inspired theme ===== */
-:root{--paper:#f5f5f7;--ink:#1d1d1f;--muted:#6e6e73;--line:rgba(0,0,0,.08);--aurora:#30d158;--sky:#2997ff;--gold:#ff9f0a;--coral:#ff453a}
+:root{--ink:#1d1d1f;--gray:#6e6e73;--bg:#f5f5f7;--blue:#0071e3;--link:#0066cc}
 html{scroll-behavior:smooth}
-body{background:#f5f5f7!important;color:#1d1d1f;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
-body:before{display:none!important}
-.wrap{max-width:1240px;padding:0 22px 72px}
-.top{position:sticky;top:0;z-index:60;margin:0 -22px;padding:12px 22px;background:rgba(251,251,253,.82)!important;backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.08)}
-.brand{font-size:21px;font-weight:700;letter-spacing:-.03em}
-.orb{width:30px;height:30px;border:0;box-shadow:none;background:conic-gradient(from 210deg,#30d158,#2997ff,#bf5af2,#ff9f0a,#30d158)}
-.nav a{color:#424245;font-size:13px;font-weight:500}
-.nav a:hover{color:#000}
-.btn{border:0!important;border-radius:980px!important;padding:10px 18px;font-weight:600;font-size:15px;background:rgba(0,0,0,.06);color:#1d1d1f;box-shadow:none!important;transition:transform .18s ease,background .18s ease}
-.btn:hover{transform:scale(1.02);background:rgba(0,0,0,.1)}
-.btn.primary{background:#0071e3;color:#fff}.btn.primary:hover{background:#0077ed}
-.btn.gold{background:#1d1d1f;color:#fff}.btn.gold:hover{background:#000}
-.eyebrow,.planPill,.tag{border:0!important;background:rgba(0,113,227,.1)!important;color:#0066cc!important;letter-spacing:.02em;text-transform:none;font-size:13px;font-weight:700;border-radius:980px;padding:7px 12px}
-.planPill.premium{background:rgba(255,159,10,.16)!important;color:#b25e00!important}
-.hero{padding:64px 0 28px;gap:22px}
-.hero h1,h1{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif!important;font-weight:700;letter-spacing:-.045em;line-height:.98}
-.hero h1{font-size:clamp(52px,8vw,104px)}
-.hero h1 em{font-style:normal;background:linear-gradient(90deg,#0090ff,#a259ff,#ff6482,#ff9f0a);-webkit-background-clip:text;background-clip:text;color:transparent}
-.lede,.hero p{color:#6e6e73;font-size:clamp(19px,2.4vw,27px);line-height:1.35;font-weight:500;letter-spacing:-.02em}
-.panel,.card,.featurePanel,.dashboardBar,.welcomeCard,.lockCard{border:0!important;border-radius:28px!important;background:#fff!important;box-shadow:0 12px 40px rgba(0,0,0,.06)!important}
-.globePanel{background:radial-gradient(circle at 50% 35%,#1c2b4a 0,#05070f 62%)!important;border-radius:36px!important;box-shadow:0 30px 90px rgba(0,0,0,.28)!important;overflow:hidden}
-.scorePanel{background:#fff!important}
-.scoreNum{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Arial,sans-serif!important;font-weight:700;letter-spacing:-.06em;background:linear-gradient(135deg,#0071e3,#bf5af2);-webkit-background-clip:text;background-clip:text;color:transparent}
-.section{padding:54px 0 8px}
-.sectionHead h2,.featurePanel h3,.welcomeCard h2,.lockCard h3,.dashboardBar h2{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Arial,sans-serif!important;font-weight:700;letter-spacing:-.04em}
-.sectionHead h2{font-size:clamp(40px,6vw,72px);line-height:1.02}
-.sectionHead p,.featurePanel p,.lockCard p{color:#6e6e73;font-size:18px;line-height:1.45}
-.cards{gap:16px}
-.card{min-height:280px;padding:26px;transition:transform .25s ease,box-shadow .25s ease}
-.card:hover{transform:translateY(-4px) scale(1.01);box-shadow:0 24px 60px rgba(0,0,0,.12)!important}
-.card.c1{background:linear-gradient(160deg,#e8f7ee,#fff)!important}.card.c2{background:linear-gradient(160deg,#e8f2ff,#fff)!important}.card.c3{background:linear-gradient(160deg,#f3eaff,#fff)!important}.card.c4{background:linear-gradient(160deg,#fff1df,#fff)!important}
-.card h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Arial,sans-serif!important;font-weight:700;letter-spacing:-.035em}
-.mini{border:0!important;border-radius:22px!important;background:#f5f5f7!important;box-shadow:none!important;padding:18px}
-.mini small{color:#6e6e73;letter-spacing:.02em;text-transform:none;font-size:13px}
-.mini b{font-size:28px;letter-spacing:-.035em}
-.pill,select,input{border:1px solid rgba(0,0,0,.12)!important;border-radius:980px!important;background:#fff!important;box-shadow:none!important}
-.pill.active{background:#1d1d1f!important;color:#fff!important}
-#darkMap{border:0!important;border-radius:28px!important}
-.premium{background:linear-gradient(180deg,#000,#111827)!important;color:#f5f5f7;border-radius:36px;padding:42px!important;margin-top:54px}
-.premium h2,.premium h3{color:#fff}.premium p,.premium li{color:#a1a1a6}
-.premium .planBox{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#fff}
-.premium .planBox ul{color:#d6d6da}
-.welcome{background:#000!important;color:#f5f5f7}
-.welcome:before{content:"";position:fixed;inset:0;background:radial-gradient(circle at 50% 0%,rgba(41,151,255,.38),transparent 42%),radial-gradient(circle at 15% 85%,rgba(48,209,88,.28),transparent 36%),radial-gradient(circle at 88% 80%,rgba(191,90,242,.3),transparent 38%);pointer-events:none}
-.welcomeInner{position:relative;max-width:1240px}
-.welcome h1{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Arial,sans-serif!important;font-weight:700;letter-spacing:-.05em}
-.welcome h1 em{font-style:normal;background:linear-gradient(90deg,#2997ff,#bf5af2,#ff6482);-webkit-background-clip:text;background-clip:text;color:transparent}
-.welcome p{color:#a1a1a6}
-.welcomeCard{background:rgba(255,255,255,.92)!important;backdrop-filter:blur(24px)}
-.planBox{border:0!important;background:#f5f5f7!important;border-radius:24px!important}
-.planBox.premiumBox{background:linear-gradient(160deg,#fff4e0,#ffe9f3)!important}
-.lockOverlay{background:rgba(245,245,247,.55);backdrop-filter:blur(14px) saturate(160%)}
-.compass{border:0;box-shadow:0 18px 45px rgba(0,0,0,.12);background:radial-gradient(circle,#fff 0 58%,rgba(48,209,88,.18) 59% 100%)}
-.switch{border:0;background:#e9e9eb}.switch:after{border:0;box-shadow:0 2px 8px rgba(0,0,0,.2)}.switch.on{background:#30d158}
-.footer{color:#6e6e73;border-top:1px solid rgba(0,0,0,.08);margin-top:64px;padding-top:24px;font-size:13px}
-.modalCard{border:0!important;border-radius:30px!important;box-shadow:0 30px 90px rgba(0,0,0,.28)!important}
-@media(max-width:900px){.hero{padding-top:38px}.premium{padding:28px!important;border-radius:28px}.top{margin:0 -14px;padding:10px 14px}.wrap{padding:0 14px 56px}}
-
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;letter-spacing:-.01em;overflow-x:hidden}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+button,input,select{font:inherit}
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;height:48px;background:rgba(22,22,23,.82);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);color:#f5f5f7}
+.navInner{max-width:1024px;height:48px;margin:0 auto;padding:0 22px;display:flex;align-items:center;justify-content:space-between;gap:18px;font-size:12px}
+.logo{font-size:19px;font-weight:700;letter-spacing:-.03em;color:#fff;display:flex;align-items:center;gap:8px}
+.logo i{width:22px;height:22px;border-radius:50%;background:conic-gradient(from 210deg,#30d158,#2997ff,#bf5af2,#ff9f0a,#30d158);display:inline-block}
+.navLinks{display:flex;gap:28px;align-items:center;color:rgba(255,255,255,.82)}
+.navLinks a{color:rgba(255,255,255,.82)}.navLinks a:hover{color:#fff;text-decoration:none}
+.navBtn{border:0;background:#0071e3;color:#fff;border-radius:980px;padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer}
+.hero{background:#000;color:#f5f5f7;text-align:center;padding:118px 22px 0;overflow:hidden;position:relative}
+.hero:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 18%,rgba(41,151,255,.42),transparent 42%),radial-gradient(circle at 18% 70%,rgba(48,209,88,.22),transparent 36%),radial-gradient(circle at 84% 72%,rgba(191,90,242,.28),transparent 38%)}
+.hero>*{position:relative}
+.kicker{color:#f56300;font-size:21px;font-weight:700;letter-spacing:-.02em}
+.hero h1{font-size:clamp(56px,9vw,112px);line-height:.96;letter-spacing:-.055em;font-weight:700;margin:10px auto 14px;max-width:980px}
+.grad{background:linear-gradient(90deg,#0090ff,#a259ff,#ff6482,#ff9f0a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.heroSub{font-size:clamp(21px,3vw,32px);line-height:1.22;font-weight:600;letter-spacing:-.025em;color:#f5f5f7;max-width:820px;margin:0 auto}
+.heroSmall{color:#a1a1a6;font-size:17px;line-height:1.45;max-width:680px;margin:16px auto 0}
+.ctaRow{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:28px 0 10px}
+.btn{border:0;border-radius:980px;padding:12px 24px;background:#0071e3;color:#fff;font-size:17px;font-weight:600;cursor:pointer;transition:transform .18s,background .18s}
+.btn:hover{background:#0077ed;transform:scale(1.02)}
+.btn.secondary{background:transparent;color:#2997ff;padding:12px 8px}.btn.secondary:hover{background:transparent;text-decoration:underline}
+.btn.dark{background:#1d1d1f}.btn.light{background:#fff;color:#1d1d1f}.btn.ghost{background:rgba(0,0,0,.06);color:#1d1d1f}
+.globeStage{max-width:1180px;margin:34px auto 0;position:relative}
+.globePanel{height:min(72vh,720px);min-height:480px;border-radius:38px 38px 0 0;overflow:hidden;background:radial-gradient(circle at 50% 35%,#16264a,#03050c 68%);box-shadow:0 -20px 90px rgba(41,151,255,.28),0 40px 100px rgba(0,0,0,.6);position:relative}
+#globe{width:100%;height:100%;display:block;touch-action:none}
+.globeHud{position:absolute;left:18px;right:18px;top:18px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;pointer-events:none}
+.hudPill{pointer-events:auto;background:rgba(22,22,23,.62);backdrop-filter:blur(18px);color:#fff;border:1px solid rgba(255,255,255,.16);border-radius:980px;padding:9px 14px;font-size:13px;font-weight:600}
+.globeControls{position:absolute;right:18px;bottom:18px;display:flex;gap:8px}
+.globeControls button{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(22,22,23,.62);backdrop-filter:blur(18px);color:#fff;font-size:20px;cursor:pointer}
+.selected{position:absolute;left:18px;bottom:18px;max-width:min(420px,calc(100% - 130px));background:rgba(22,22,23,.66);backdrop-filter:blur(20px);color:#fff;border:1px solid rgba(255,255,255,.16);border-radius:24px;padding:16px 18px;text-align:left}
+.selected b{font-size:20px;letter-spacing:-.02em}.selected p{color:#d6d6da;margin:5px 0 0;line-height:1.4;font-size:14px}
+.section{padding:92px 22px}
+.inner{max-width:1180px;margin:0 auto}
+.center{text-align:center}
+.eyebrow{color:#b64400;font-size:17px;font-weight:700}
+h2{font-size:clamp(42px,6.5vw,80px);line-height:1.02;letter-spacing:-.05em;font-weight:700;margin:10px 0 16px}
+.lede{font-size:clamp(20px,2.6vw,29px);line-height:1.3;font-weight:600;letter-spacing:-.025em;color:#424245;max-width:860px}
+.center .lede{margin-left:auto;margin-right:auto}
+.white{background:#fff}.black{background:#000;color:#f5f5f7}.black .lede{color:#a1a1a6}
+.dashboard{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;margin-top:42px}
+.tile{background:#fff;border-radius:32px;padding:34px;box-shadow:0 12px 44px rgba(0,0,0,.06);overflow:hidden;position:relative}
+.tile.darkTile{background:linear-gradient(160deg,#111827,#000);color:#fff}
+.tile h3{font-size:clamp(30px,4vw,48px);line-height:1.05;letter-spacing:-.045em;margin:8px 0 12px}
+.tile p{color:var(--gray);font-size:17px;line-height:1.5}.darkTile p{color:#a1a1a6}
+.planPill{display:inline-flex;border-radius:980px;padding:7px 12px;background:rgba(0,113,227,.1);color:#0066cc;font-size:13px;font-weight:700}
+.planPill.premium{background:rgba(255,159,10,.16);color:#b25e00}
+.scoreWrap{display:flex;align-items:center;gap:28px;flex-wrap:wrap}
+.scoreRing{width:190px;height:190px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#30d158 0deg,#e9e9eb 0deg);position:relative;flex:0 0 auto}
+.scoreRing:before{content:"";position:absolute;inset:14px;background:#fff;border-radius:50%}
+.scoreNum{position:relative;font-size:76px;font-weight:700;letter-spacing:-.06em;line-height:1}
+.scoreMeta{flex:1;min-width:240px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+select,input[type=email],input[type=text],input[type=password]{border:1px solid #d2d2d7;border-radius:14px;padding:12px 14px;background:#fff;color:#1d1d1f;font-size:16px}
+.pill{border:1px solid #d2d2d7;background:#fff;border-radius:980px;padding:9px 14px;font-weight:600;cursor:pointer}
+.pill.active{background:#1d1d1f;color:#fff;border-color:#1d1d1f}
+.miniGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+.mini{background:#f5f5f7;border-radius:24px;padding:20px}
+.mini small{display:block;color:var(--gray);font-size:13px;font-weight:600;margin-bottom:8px}
+.mini b{display:block;font-size:29px;letter-spacing:-.04em;line-height:1.05}
+.mini span{display:block;color:var(--gray);font-size:14px;line-height:1.4;margin-top:7px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:38px}
+.card{border-radius:30px;padding:28px;min-height:310px;display:flex;flex-direction:column;background:#fff;box-shadow:0 12px 44px rgba(0,0,0,.06);transition:transform .25s,box-shadow .25s}
+.card:hover{transform:translateY(-5px);box-shadow:0 26px 64px rgba(0,0,0,.12)}
+.card.c1{background:linear-gradient(165deg,#e7f8ed,#fff)}.card.c2{background:linear-gradient(165deg,#e8f2ff,#fff)}.card.c3{background:linear-gradient(165deg,#f4eaff,#fff)}.card.c4{background:linear-gradient(165deg,#fff1df,#fff)}
+.tag{align-self:flex-start;border-radius:980px;background:rgba(0,0,0,.06);padding:6px 11px;font-size:12px;font-weight:700;color:#424245}
+.card h3{font-size:32px;line-height:1.05;letter-spacing:-.04em;margin:18px 0 10px}
+.card p{color:var(--gray);line-height:1.5;font-size:16px}
+.when{margin-top:auto;border-top:1px solid rgba(0,0,0,.08);padding-top:16px;display:flex;justify-content:space-between;gap:12px;color:var(--gray);font-size:14px}
+.when b{color:#1d1d1f;text-align:right}
+#weekStrip{grid-template-columns:repeat(7,1fr)}
+#weekStrip .card{min-height:220px;padding:20px}
+.featureGrid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:42px}
+.compass{width:170px;height:170px;border-radius:50%;margin:24px auto;position:relative;background:radial-gradient(circle,#fff 0 57%,rgba(48,209,88,.18) 58% 100%);box-shadow:0 20px 50px rgba(0,0,0,.12)}
+.compass b{position:absolute;font-size:12px;color:#6e6e73}.compass .n{top:10px;left:50%;transform:translateX(-50%)}.compass .s{bottom:10px;left:50%;transform:translateX(-50%)}.compass .e{right:12px;top:50%;transform:translateY(-50%)}.compass .w{left:12px;top:50%;transform:translateY(-50%)}
+.needle{position:absolute;left:50%;top:50%;width:4px;height:64px;background:#ff453a;border-radius:99px;transform-origin:50% 100%;transform:translate(-50%,-100%)}
+.needle:after{content:"";position:absolute;left:50%;top:-13px;transform:translateX(-50%);border:8px solid transparent;border-bottom-color:#ff453a}
+.toggleRow{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 0;border-top:1px solid rgba(0,0,0,.08)}
+.toggleRow b{display:block;font-size:17px}.toggleRow span{color:var(--gray);font-size:14px;line-height:1.4}
+.switch{width:52px;height:32px;border:0;border-radius:980px;background:#e9e9eb;position:relative;cursor:pointer;flex:0 0 auto}
+.switch:after{content:"";position:absolute;left:2px;top:2px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.22);transition:left .18s}
+.switch.on{background:#30d158}.switch.on:after{left:22px}
+#darkMap{height:520px;border-radius:32px;overflow:hidden;background:#0b1020;margin-top:38px;box-shadow:0 24px 70px rgba(0,0,0,.18)}
+.premiumWrap{position:relative}
+.lockOverlay{position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(245,245,247,.48);backdrop-filter:blur(14px) saturate(160%);border-radius:36px;text-align:center}
+body:not(.is-premium) .premiumWrap .lockOverlay{display:flex}
+body:not(.is-premium) .premiumWrap .lockable{pointer-events:none;user-select:none}
+.lockCard{background:rgba(255,255,255,.92);border-radius:30px;padding:30px;max-width:540px;box-shadow:0 28px 80px rgba(0,0,0,.18)}
+.lockCard h3{font-size:38px;letter-spacing:-.045em;margin:10px 0}.lockCard p{color:var(--gray);line-height:1.5;font-size:17px}
+.pricing{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:44px;text-align:left}
+.priceTile{border-radius:34px;padding:36px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+.priceTile.featured{background:linear-gradient(160deg,#fff,#f5f5f7);color:#1d1d1f}
+.priceTile h3{font-size:34px;letter-spacing:-.04em;margin:8px 0}
+.priceBig{font-size:clamp(52px,7vw,84px);font-weight:700;letter-spacing:-.06em;line-height:1;margin:18px 0 6px}
+.priceTile ul{padding-left:20px;line-height:1.75;color:#a1a1a6;font-size:17px}.featured ul{color:#424245}
+.togglePrice{display:inline-flex;background:rgba(255,255,255,.12);border-radius:980px;padding:4px;margin-top:24px}
+.togglePrice button{border:0;background:transparent;color:#f5f5f7;border-radius:980px;padding:9px 18px;font-weight:600;cursor:pointer}
+.togglePrice button.active{background:#fff;color:#1d1d1f}
+.waitlist{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+.waitlist input{min-width:min(360px,100%);border-radius:980px;padding:13px 18px;border:0}
+.timeline{display:grid;gap:12px;margin-top:34px}
+.timelineRow{background:#fff;border-radius:24px;padding:20px 22px;display:flex;justify-content:space-between;gap:18px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.05)}
+.timelineRow b{font-size:19px;letter-spacing:-.02em}.timelineRow p{color:var(--gray);margin:4px 0 0;line-height:1.45}
+.footer{background:#f5f5f7;color:#6e6e73;font-size:12px;line-height:1.6;padding:28px 22px 44px;border-top:1px solid #d2d2d7}
+.footerInner{max-width:1024px;margin:0 auto}
+.welcome{position:fixed;inset:0;z-index:200;background:#000;color:#f5f5f7;display:none;overflow:auto;text-align:center}
+.welcome.show{display:block}
+.welcome:before{content:"";position:fixed;inset:0;background:radial-gradient(circle at 50% 0%,rgba(41,151,255,.45),transparent 44%),radial-gradient(circle at 12% 88%,rgba(48,209,88,.28),transparent 36%),radial-gradient(circle at 90% 84%,rgba(191,90,242,.34),transparent 38%);pointer-events:none}
+.welcomeInner{position:relative;max-width:1080px;margin:0 auto;padding:86px 22px 56px}
+.welcome h1{font-size:clamp(58px,10vw,124px);line-height:.95;letter-spacing:-.06em;margin:14px 0}
+.welcomeCard{max-width:920px;margin:38px auto 0;background:rgba(255,255,255,.94);color:#1d1d1f;border-radius:36px;padding:32px;box-shadow:0 34px 100px rgba(0,0,0,.45);text-align:left}
+.planCompare{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0}
+.planBox{background:#f5f5f7;border-radius:26px;padding:24px}.planBox.premiumBox{background:linear-gradient(160deg,#fff4e0,#ffe9f3)}
+.planBox b{font-size:24px;letter-spacing:-.03em}.planBox ul{color:#424245;line-height:1.7;padding-left:20px}
+.modal{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.42);backdrop-filter:blur(14px);display:none;align-items:center;justify-content:center;padding:20px}
+.modal.show{display:flex}
+.modalCard{background:#fff;border-radius:32px;padding:34px;width:min(480px,100%);box-shadow:0 34px 100px rgba(0,0,0,.32);position:relative}
+.modalCard h2{font-size:40px;margin:8px 0 10px}.modalCard p{color:var(--gray);line-height:1.5}
+.closeX{position:absolute;right:16px;top:16px;width:34px;height:34px;border:0;border-radius:50%;background:#e9e9eb;cursor:pointer;font-size:18px}
+.authBtn{width:100%;margin-top:12px}
+.authForm{display:grid;gap:10px;margin-top:18px}.authForm input{width:100%}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,80px);z-index:400;background:rgba(29,29,31,.92);color:#fff;border-radius:980px;padding:13px 20px;font-weight:600;box-shadow:0 18px 50px rgba(0,0,0,.28);transition:transform .25s;max-width:calc(100% - 32px);text-align:center}
+.toast.show{transform:translate(-50%,0)}
+@media(max-width:980px){.dashboard,.featureGrid,.pricing{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}#weekStrip{grid-template-columns:repeat(2,1fr)}.navLinks a{display:none}.miniGrid{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.section{padding:64px 16px}.hero{padding:96px 16px 0}.globePanel{min-height:430px;height:62vh;border-radius:28px 28px 0 0}.cards,#weekStrip,.planCompare{grid-template-columns:1fr}.miniGrid{grid-template-columns:1fr}.tile,.priceTile,.welcomeCard{padding:24px;border-radius:28px}.scoreRing{width:154px;height:154px}.scoreNum{font-size:62px}#darkMap{height:380px}.ctaRow .btn{width:100%}.selected{display:none}.timelineRow{align-items:flex-start;flex-direction:column}}
 </style>
 </head>
 <body>
-
 <div class="welcome" id="welcome">
   <div class="welcomeInner">
-    <div class="welcomeNav">
-      <div class="brand"><span class="orb"></span>SkyTonight</div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="welcomeExplore">Explore free</button><button class="btn gold" id="welcomeSignIn">Sign in</button></div>
-    </div>
-    <div class="welcomeGrid">
-      <div>
-        <span class="eyebrow" style="background:#fff8ea">One sky moment, every night</span>
-        <h1>Go outside for one <em>beautiful</em> minute.</h1>
-        <p>Live satellites on a real-shape Earth. ISS passes, aurora odds, Starlink trains, launches, meteors and dark-sky clouds — ranked into the one minute worth stepping out for.</p>
-        <div class="welcomeActions">
-          <button class="btn primary" id="welcomeStart">Start free dashboard</button>
-          <button class="btn gold" id="welcomePremium">Premium $0.99/month</button>
-        </div>
-        <p style="font-size:14px">Free forever for the live globe and Tonight Score. Premium unlocks Photo Minute, dark-sky map, dedicated alerts and push.</p>
+    <div class="kicker">SkyTonight</div>
+    <h1>The sky.<br><span class="grad">Beautifully timed.</span></h1>
+    <p class="heroSub">Live satellites. ISS passes. Aurora. Starlink trains.<br>One beautiful minute, every night.</p>
+    <div class="ctaRow"><button class="btn" id="welcomeStart">Start free</button><button class="btn secondary" id="welcomePremium">Premium $0.99/month ›</button></div>
+    <div class="welcomeCard">
+      <span class="planPill">Free vs Premium</span>
+      <h2 style="font-size:44px">Choose your sky.</h2>
+      <div class="planCompare">
+        <div class="planBox"><b>Free</b><ul><li>Live satellite globe</li><li>Tonight Score</li><li>ISS pass + countdown</li><li>Aurora odds + Moon</li><li>Clouds + next 7 nights</li></ul></div>
+        <div class="planBox premiumBox"><b>Premium</b><div style="font-weight:700;margin-top:4px">$0.99/month · $9.99/year</div><ul><li>Photo Minute mode</li><li>Dark-sky map + clouds</li><li>Starlink / launch / meteor alerts</li><li>Real push alerts</li><li>Unlimited places</li></ul></div>
       </div>
-      <div class="welcomeCard">
-        <span class="planPill">Choose your sky</span>
-        <h2>Free vs Premium</h2>
-        <div class="planCompare">
-          <div class="planBox"><b>Free</b><ul><li>Live satellite globe</li><li>Tonight Score</li><li>ISS pass + countdown</li><li>Aurora odds + Moon</li><li>Cloud cover + 7 nights</li><li>1 saved place</li></ul></div>
-          <div class="planBox premiumBox"><b>Premium</b><div style="font-weight:950;margin-top:4px">$0.99/mo · $9.99/year</div><ul><li>Photo Minute mode</li><li>Dark-sky map + clouds</li><li>Starlink / launch / meteor alerts</li><li>Real push alerts</li><li>Unlimited places</li><li>Family alerts later</li></ul></div>
-        </div>
-        <button class="btn primary" id="welcomeGoogle" style="width:100%">Continue with Google</button>
-        <button class="btn" id="welcomeUserId" style="width:100%;margin-top:10px">Sign in with user ID</button>
-      </div>
+      <button class="btn" id="welcomeGoogle" style="width:100%">Continue with Google</button>
+      <button class="btn ghost" id="welcomeUserId" style="width:100%;margin-top:10px">Sign in with user ID</button>
+      <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px"><button class="btn secondary" id="welcomeExplore">Explore free ›</button><button class="btn secondary" id="welcomeSignIn">Sign in ›</button></div>
     </div>
   </div>
 </div>
-<div class="wrap">
-  <header class="top">
-    <div class="brand">
-      <div class="mark" aria-hidden="true"><span></span></div>
-      <h1>SkyTonight<small>One sky moment, every night</small></h1>
-    </div>
-    <nav class="nav">
-      <button class="pill" data-scroll="#tonight">Tonight</button>
-      <button class="pill" data-scroll="#timeline">Timeline</button>
-      <button class="btn" id="authTop">Sign in</button>
-      <button class="btn gold" id="premiumTop">Premium $0.99</button>
-    </nav>
-  </header>
 
-  <main class="hero">
-    <section class="panel intro">
-      <div class="kicker">Live Earth · Live satellites · Your sky</div>
-      <h2>Go outside for <em>one</em> beautiful minute.</h2>
-      <p>SkyTonight watches the real Earth and the satellites above it, then tells you the single moment worth stepping out for — ISS, aurora, Starlink train, Moon, meteor, or a launch glow.</p>
+<nav class="nav"><div class="navInner">
+  <div class="logo"><i></i>SkyTonight</div>
+  <div class="navLinks"><a href="#tonight">Tonight</a><a href="#dashboard">Dashboard</a><a href="#photoMinute">Photo Minute</a><a href="#darkSky">Dark Sky</a><a href="#premium">Premium</a><span id="clock"></span><button class="navBtn" id="premiumTop">Premium $0.99</button><button class="navBtn" id="authTop" style="background:rgba(255,255,255,.16)">Sign in</button></div>
+</div></nav>
 
-      <div class="scoreRow">
-        <div class="score" id="scoreRing" style="--p:72"><div><b id="scoreNum">72</b><small>Tonight score</small></div></div>
-        <div class="verdict">
-          <h3 id="verdictTitle">Worth a look tonight</h3>
-          <p id="verdictText">Checking live satellites, geomagnetic activity and moonlight for your sky…</p>
-        </div>
-      </div>
-
-      <div class="controls">
-        <select id="city" aria-label="Choose city">
-          <option value="43.65,-79.38,Toronto">Toronto</option>
-          <option value="45.42,-75.70,Ottawa">Ottawa</option>
-          <option value="40.71,-74.01,New York">New York</option>
-          <option value="51.51,-0.13,London">London</option>
-          <option value="28.61,77.21,Delhi">Delhi</option>
-          <option value="-33.87,151.21,Sydney">Sydney</option>
-          <option value="64.15,-21.94,Reykjavík">Reykjavík</option>
-        </select>
-        <button class="btn primary" id="locateBtn">Use my location</button>
-        <button class="btn" id="alertBtn">Alert me</button>
-        <button class="btn" id="shareBtn">Share tonight</button>
-        <button class="btn" id="savePlaceBtn">Save place</button>
-      </div>
-
-      <div id="savedPlaces" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"></div>
-      <div class="miniGrid">
-        <div class="mini"><small>Next ISS</small><b id="issNext">—</b><span id="issDetail">Searching orbit…</span></div>
-        <div class="mini"><small>Aurora odds</small><b id="auroraOdds">—</b><span id="auroraDetail">NOAA Kp loading…</span></div>
-        <div class="mini"><small>Moonlight</small><b id="moonPhase">—</b><span id="moonDetail">Calculating phase…</span></div>
-        <div class="mini"><small>Cloud cover</small><b id="cloudCover">—</b><span id="cloudDetail">Open-Meteo loading…</span></div>
-        <div class="mini"><small>Best minute in</small><b id="countdown">—</b><span id="countdownDetail">Waiting for pass…</span></div>
-        <div class="mini"><small>Look direction</small><b id="lookDir">—</b><span id="lookDetail">Compass guidance</span></div>
-      </div>
-    </section>
-
-    <section class="panel globePanel" aria-label="Live satellite globe">
+<header class="hero" id="tonight">
+  <div class="kicker">New</div>
+  <h1>Go outside for one <span class="grad">beautiful</span> minute.</h1>
+  <p class="heroSub">SkyTonight watches Earth and the satellites above it, then tells you the single moment worth stepping out for.</p>
+  <p class="heroSmall">Real-shape Earth. Live orbital data. ISS, aurora, Starlink trains, launches, meteors and Moonlight — ranked for your place.</p>
+  <div class="ctaRow"><button class="btn" onclick="document.getElementById('dashboard').scrollIntoView({behavior:'smooth'})">See tonight</button><button class="btn secondary" onclick="document.getElementById('premium').scrollIntoView({behavior:'smooth'})">Premium from $0.99 ›</button></div>
+  <div class="globeStage">
+    <div class="globePanel" aria-label="Live satellite globe">
       <canvas id="globe"></canvas>
-      <div class="globeHud">
-        <div class="hudCard">
-          <small><span class="liveDot"></span>Real-time imaging</small>
-          <b id="satCount">Satellites loading…</b>
-          <p id="dataStatus">Fetching orbital elements from CelesTrak. Drag to spin. Scroll or pinch to zoom.</p>
+      <div class="globeHud"><span class="hudPill" id="satCount">Loading satellites…</span><span class="hudPill" id="dataStatus">Live orbital data</span></div>
+      <div class="selected"><b id="selectedName">ISS</b><p id="selectedDetail">Tap a satellite. Drag to spin. Scroll or pinch to zoom.</p></div>
+      <div class="globeControls"><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomIn" aria-label="Zoom in">+</button></div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="section white" id="dashboard">
+  <div class="inner">
+    <div class="center"><div class="eyebrow">Tonight Score</div><h2>Should you go out?</h2><p class="lede">One score. No astronomy degree required.</p></div>
+    <div class="dashboard">
+      <div class="tile">
+        <span class="planPill" id="planPill">Free dashboard</span>
+        <h3 id="dashboardTitle">Your free sky dashboard</h3>
+        <p id="dashboardText">Live globe, Tonight Score, ISS, aurora, Moon, clouds and 7 nights are free.</p>
+        <div class="scoreWrap" style="margin-top:26px">
+          <div class="scoreRing" id="scoreRing"><div class="scoreNum" id="scoreNum">—</div></div>
+          <div class="scoreMeta"><h3 id="verdictTitle" style="font-size:36px">Checking your sky…</h3><p id="verdictText">Blending ISS, aurora, Moon and clouds.</p>
+          <div class="controls"><select id="city" aria-label="City"><option>Toronto</option><option>Ottawa</option><option>New York</option><option>London</option><option>Delhi</option><option>Sydney</option><option>Reykjavík</option></select><button class="btn ghost" id="locateBtn">Use my location</button></div>
+          <div id="savedPlaces" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"></div></div>
         </div>
-        <div class="hudCard">
-          <small>Selected satellite</small>
-          <b id="selectedName">ISS (ZARYA)</b>
-          <p id="selectedDetail">Live position updating every second.</p>
+        <div class="controls"><button class="btn" id="followBtn">Follow ISS</button><button class="btn ghost" id="alertBtn">Alert me</button><button class="btn ghost" id="shareBtn">Share tonight</button><button class="btn ghost" id="savePlaceBtn">Save place</button></div>
+      </div>
+      <div class="tile darkTile">
+        <span class="planPill premium">Premium preview</span>
+        <h3>Best minute alerts.</h3>
+        <p>Premium watches all night so you don’t have to. ISS, aurora wake-up, Starlink trains, launches and meteors — only when it is worth it.</p>
+        <button class="btn light" id="dashboardPremiumBtn" style="margin-top:18px">Unlock Premium $0.99</button>
+        <div class="miniGrid" style="grid-template-columns:1fr 1fr">
+          <div class="mini"><small>Next ISS pass</small><b id="issNext">—</b><span id="issDetail">Calculating…</span></div>
+          <div class="mini"><small>Best minute in</small><b id="countdown">—</b><span id="countdownDetail">Waiting for pass…</span></div>
+          <div class="mini"><small>Aurora odds</small><b id="auroraOdds">—</b><span id="auroraDetail">NOAA Kp loading…</span></div>
+          <div class="mini"><small>Look direction</small><b id="lookDir">—</b><span id="lookDetail">Compass guidance</span></div>
         </div>
       </div>
-      <div class="shapeNote">Earth is an oblate spheroid · polar diameter 43 km shorter</div>
-      <div class="legend">
-        <span class="chip"><i style="background:#ffb52e"></i>ISS / stations</span>
-        <span class="chip"><i style="background:#37e6a0"></i>Bright satellites</span>
-        <span class="chip"><i style="background:#59c7ff"></i>Starlink sample</span>
-        <span class="chip"><i style="background:#ff6b4a"></i>Your sky marker</span>
-      </div>
-      <div class="globeTools">
-        <button class="iconBtn" id="zoomOut" aria-label="Zoom out">−</button>
-        <button class="iconBtn" id="zoomIn" aria-label="Zoom in">+</button>
-        <button class="iconBtn" id="followBtn" aria-label="Follow ISS">◎</button>
-      </div>
-    </section>
-  </main>
-
-  <section class="section" id="tonight">
-    <div class="sectionHead">
-      <h2>Tonight’s sky menu</h2>
-      <p>Not 200 alerts. Four clear choices, ranked for your location. Premium unlocks photo timing, dark-sky spots and family alerts.</p>
     </div>
-    <div class="cards">
-      <article class="panel card c1">
-        <span class="tag">Best moment</span>
-        <h3 id="bestTitle">ISS flyover</h3>
-        <p id="bestText">A bright, silent point crossing the stars. No telescope. Just look up and wave.</p>
-        <div class="when"><span>When</span><b id="bestWhen">Calculating…</b></div>
-      </article>
-      <article class="panel card c2">
-        <span class="tag">Aurora watch</span>
-        <h3 id="auroraTitle">Northern glow</h3>
-        <p id="auroraText">We translate NOAA geomagnetic activity into a simple go / no-go for your latitude.</p>
-        <div class="when"><span>Odds</span><b id="auroraWhen">—</b></div>
-      </article>
-      <article class="panel card c3">
-        <span class="tag">Moon + planets</span>
-        <h3 id="moonTitle">Moonlight check</h3>
-        <p id="moonText">Bright Moon washes out faint stars. We tell you when the sky is dark enough to matter.</p>
-        <div class="when"><span>Phase</span><b id="moonWhen">—</b></div>
-      </article>
-      <article class="panel card c4">
-        <span class="lock">Premium</span>
-        <span class="tag">Photo minute</span>
-        <h3>Perfect phone shot</h3>
-        <p>Exact direction, elevation, countdown, camera settings and the darkest nearby spot for tonight’s best pass.</p>
-        <div class="when"><span>Unlock</span><b>$0.99/mo</b></div>
-      </article>
+    <div class="miniGrid">
+      <div class="mini"><small>Moonlight</small><b id="moonPhase">—</b><span id="moonDetail">Calculating phase…</span></div>
+      <div class="mini"><small>Cloud cover</small><b id="cloudCover">—</b><span id="cloudDetail">Open-Meteo loading…</span></div>
+      <div class="mini"><small>Earth shape</small><b>Oblate</b><span>Polar diameter is 43 km shorter. Not a perfect sphere.</span></div>
     </div>
-  </section>
-
-  <section class="section timeline" id="timeline">
-    <div class="panel timelinePanel">
-      <h3>Your next sky timeline</h3>
-      <div id="events"></div>
-    </div>
-    <div class="panel timelinePanel">
-      <h3>How the globe is real</h3>
-      <div class="event"><time>Shape</time><span class="dot"></span><div><b>Oblate Earth, not a perfect sphere</b><p>The globe is flattened at the poles using Earth’s real equatorial/polar ratio.</p></div><span class="odds">6,378 / 6,357 km</span></div>
-      <div class="event"><time>Image</time><span class="dot" style="background:var(--sky)"></span><div><b>Day / night terminator</b><p>Blue-marble daylight blends into city lights as the Sun direction moves in real time.</p></div><span class="odds">Live</span></div>
-      <div class="event"><time>Orbit</time><span class="dot" style="background:var(--aurora)"></span><div><b>SGP4 satellite propagation</b><p>Positions are calculated from current orbital elements, then refreshed every second.</p></div><span class="odds">CelesTrak</span></div>
-      <div class="event"><time>Honest</time><span class="dot" style="background:var(--coral)"></span><div><b>Advisory, not navigation</b><p>Pass times are for watching the sky. Weather and local horizon still decide what you see.</p></div><span class="odds">Clear skies</span></div>
-    </div>
-  </section>
-
-  
-  <section class="section">
-    <div class="sectionHead"><h2>Next 7 nights</h2><p>Retention loop: check tomorrow before you forget tonight. Score blends moonlight, cloud forecast and geomagnetic activity.</p></div>
-    <div class="cards" id="weekStrip" style="grid-template-columns:repeat(7,1fr)"></div>
-  </section>
-  
-  <div class="premiumWrap"><div class="lockOverlay"><div class="lockCard"><span class="planPill premium">Premium</span><h3>Photo Minute + dedicated alerts</h3><p>Compass guidance, camera settings and alert toggles are Premium. Free users still get ISS countdown and Tonight Score.</p><button class="btn gold lockUnlock">Unlock Premium $0.99</button></div></div><section class="section featureGrid lockable" id="photoMinute">
-    <div class="panel featurePanel">
-      <span class="tag" style="display:inline-block;border:1.5px solid var(--ink);border-radius:999px;padding:5px 9px;font-size:10px;letter-spacing:.16em;text-transform:uppercase;font-weight:950;background:#fffaf0">Photo Minute mode</span>
-      <h3 id="photoTitle">Your perfect phone shot</h3>
-      <p id="photoText">We turn the next pass into direction, elevation, countdown and camera settings.</p>
-      <div class="compass" aria-label="Compass"><b class="n">N</b><b class="e">E</b><b class="s">S</b><b class="w">W</b><div class="needle" id="needle"></div></div>
-      <div class="miniGrid">
-        <div class="mini"><small>Direction</small><b id="photoDir">—</b><span id="photoAz">Azimuth —</span></div>
-        <div class="mini"><small>Elevation</small><b id="photoEl">—</b><span>Above horizon</span></div>
-        <div class="mini"><small>Countdown</small><b id="photoCount">—</b><span id="photoWhen">—</span></div>
-      </div>
-      <p id="cameraTips"><b>Phone settings:</b> Night mode on, flash off, tap sky to focus, lower exposure, use 1x lens, brace phone, start video 30 seconds before peak.</p>
-      <button class="btn primary" id="compassBtn">Enable phone compass</button>
-    </div>
-
-    <div class="panel featurePanel">
-      <span class="tag" style="display:inline-block;border:1.5px solid var(--ink);border-radius:999px;padding:5px 9px;font-size:10px;letter-spacing:.16em;text-transform:uppercase;font-weight:950;background:#fffaf0">Dedicated alerts</span>
-      <h3>Only alert me for this</h3>
-      <p>Choose your sky. Preferences save to your account when signed in.</p>
-      <div id="alertToggles"></div>
-      <button class="btn gold" id="pushBtn" style="margin-top:16px">Enable real push alerts</button>
-      <p id="pushStatus" style="font-size:13px"></p>
-    </div>
-  </section>
-
   </div>
-  <div class="premiumWrap"><div class="lockOverlay"><div class="lockCard"><span class="planPill premium">Premium</span><h3>Dark-sky map with clouds</h3><p>Find darker, clearer places with NASA city lights + cloud grid.</p><button class="btn gold lockUnlock">Unlock Premium $0.99</button></div></div><section class="section lockable">
-    <div class="sectionHead"><h2>Dark-sky map with clouds</h2><p>NASA Black Marble city lights show light pollution. Coloured circles are live cloud-cover forecast points around you. Darker + clearer = better.</p></div>
-    <div class="panel" style="padding:14px"><div id="darkMap"></div>
-    <p style="color:var(--muted);font-size:13px;line-height:1.5;margin:12px 4px 2px">Map: OpenStreetMap + NASA GIBS VIIRS Black Marble. Cloud points: Open-Meteo forecast grid. Click map to set your sky place.</p></div>
-  </section>
+</section>
 
+<section class="section">
+  <div class="inner">
+    <div class="eyebrow">Tonight’s menu</div><h2>Pick your moment.</h2><p class="lede">The best sky events, ranked for where you are.</p>
+    <div class="cards" id="events">
+      <article class="card c1"><span class="tag">Best minute</span><h3 id="bestTitle">Checking…</h3><p id="bestText">Finding the strongest moment tonight.</p><div class="when"><span>When</span><b id="bestWhen">—</b></div></article>
+      <article class="card c2"><span class="tag">Aurora</span><h3 id="auroraTitle">Aurora odds</h3><p id="auroraText">Geomagnetic activity translated into plain English.</p><div class="when"><span>Odds</span><b id="auroraWhen">—</b></div></article>
+      <article class="card c3"><span class="tag">Moon</span><h3 id="moonTitle">Moonlight</h3><p id="moonText">Bright Moon, softer stars. Dark Moon, deeper sky.</p><div class="when"><span>Phase</span><b id="moonWhen">—</b></div></article>
+      <article class="card c4"><span class="tag">Premium</span><h3>Alerts that matter</h3><p>Starlink trains, launches, meteors and aurora wake-up. No spam.</p><div class="when"><span>From</span><b>$0.99/mo</b></div></article>
+    </div>
+    <h2 style="margin-top:76px">Next 7 nights.</h2><p class="lede">Check tomorrow before you forget tonight.</p>
+    <div class="cards" id="weekStrip"></div>
+    <h2 style="margin-top:76px">Timeline.</h2>
+    <div class="timeline" id="timeline"></div>
   </div>
-  <div class="premiumWrap"><div class="lockOverlay"><div class="lockCard"><span class="planPill premium">Premium</span><h3>Trains, launches & meteors</h3><p>Dedicated Starlink train, rocket launch, meteor and aurora wake-up alerts.</p><button class="btn gold lockUnlock">Unlock Premium $0.99</button></div></div><section class="section lockable">
-    <div class="sectionHead"><h2>Trains, launches & meteors</h2><p>Dedicated feeds, not generic alerts.</p></div>
-    <div class="cards">
-      <article class="panel card c1"><span class="tag">Starlink train</span><h3 id="trainTitle">Checking trains</h3><p id="trainText">Looking for clustered Starlink satellites that may pass as a train.</p><div class="when"><span>Next</span><b id="trainWhen">—</b></div></article>
-      <article class="panel card c2"><span class="tag">Launch</span><h3 id="launchTitle">Next launch</h3><p id="launchText">Loading Launch Library 2 upcoming launches.</p><div class="when"><span>NET</span><b id="launchWhen">—</b></div></article>
-      <article class="panel card c3"><span class="tag">Meteor</span><h3 id="meteorTitle">Next shower</h3><p id="meteorText">Checking major meteor shower calendar.</p><div class="when"><span>Peak</span><b id="meteorWhen">—</b></div></article>
-      <article class="panel card c4"><span class="tag">Aurora</span><h3 id="auroraAlertTitle">Aurora alert</h3><p id="auroraAlertText">Wake-up only when odds cross your threshold.</p><div class="when"><span>Threshold</span><b>50%+</b></div></article>
-    </div>
-  </section>
-  </div>
-  <section class="section premium">
-    <div>
-      <div class="kicker" style="color:#ffd98a">SkyTonight Premium</div>
-      <h2>Never miss the minute.</h2>
-      <p>Start at <b>$0.99/month</b> or <b>$9.99/year</b>: unlimited places, family alerts, aurora wake-up only when odds are real, Starlink trains, launch alerts, photo mode, dark-sky map and offline tonight pack. Free stays free: live globe, Tonight Score, ISS, aurora odds and Moon.</p>
-    </div>
-    <div class="price">
-      <b id="priceBig">$9.99</b><span id="priceSub">per year · best value · cancel anytime</span><div style="display:flex;gap:8px;justify-content:center;margin:0 0 14px"><button class="btn" id="monthlyBtn" type="button">$0.99/mo</button><button class="btn gold" id="annualBtn" type="button">$9.99/yr</button></div>
-      <button class="btn gold" id="premiumBtn" style="width:100%">Start Premium</button>
-      <p style="font-size:12px;margin-top:12px">Launch offer. Payment opens after waitlist validation — no card today.</p>
-    </div>
-  </section>
+</section>
 
-  <footer class="footer">
-    <span>SkyTonight demo · Live orbital data: CelesTrak · Space weather: NOAA SWPC · Earth imagery: NASA Blue Marble / city lights textures.</span>
-    <span><a href="PRIVACY.md">Privacy</a> · <a href="TERMS.md">Terms</a> · <a href="SECURITY.md">Security</a></span><span id="clock">—</span>
-  </footer>
+<div class="premiumWrap">
+  <div class="lockOverlay"><div class="lockCard"><span class="planPill premium">Premium</span><h3>Photo Minute + dedicated alerts</h3><p>Compass guidance, camera settings and alert toggles are Premium.</p><button class="btn lockUnlock">Unlock Premium $0.99</button></div></div>
+  <section class="section white lockable" id="photoMinute">
+    <div class="inner">
+      <div class="center"><div class="eyebrow">Photo Minute</div><h2>Your perfect phone shot.</h2><p class="lede">Direction. Elevation. Countdown. Camera settings. Done.</p></div>
+      <div class="featureGrid">
+        <div class="tile">
+          <h3 id="photoTitle">Face the sky.</h3><p id="photoText">We turn the next pass into simple instructions.</p>
+          <div class="compass"><b class="n">N</b><b class="e">E</b><b class="s">S</b><b class="w">W</b><div class="needle" id="needle"></div></div>
+          <div class="miniGrid">
+            <div class="mini"><small>Direction</small><b id="photoDir">—</b><span id="photoAz">Azimuth —</span></div>
+            <div class="mini"><small>Elevation</small><b id="photoEl">—</b><span>Above horizon</span></div>
+            <div class="mini"><small>Countdown</small><b id="photoCount">—</b><span id="photoWhen">—</span></div>
+          </div>
+          <p id="cameraTips"><b>Phone settings:</b> Night mode on, flash off, tap sky to focus, lower exposure, 1x lens, brace phone, start video 30 seconds before peak.</p>
+          <button class="btn" id="compassBtn">Enable phone compass</button>
+        </div>
+        <div class="tile">
+          <span class="planPill premium">Dedicated alerts</span>
+          <h3>Only alert me for this.</h3><p>Choose your sky. Preferences save to your account when signed in.</p>
+          <div id="alertToggles"></div>
+          <button class="btn dark" id="pushBtn" style="margin-top:20px">Enable real push alerts</button>
+          <p id="pushStatus" style="font-size:14px"></p>
+        </div>
+      </div>
+    </div>
+  </section>
 </div>
 
-<div class="modal" id="premiumModal" role="dialog" aria-modal="true" aria-labelledby="premiumTitle">
-  <div class="modalCard">
-    <button class="close" id="closeModal" aria-label="Close">×</button>
-    <div class="kicker">Premium · $0.99/month</div>
-    <h2 id="premiumTitle">Join the first sky watchers.</h2>
-    <p>We are starting Premium at <b>$0.99/month</b> or <b>$9.99/year</b>. No card today. Join the waitlist and we will open payment only when alerts are ready for your city.</p>
-    <ul>
-      <li>Unlimited saved places + family alerts</li>
-      <li>Aurora wake-up only when odds cross your threshold</li>
-      <li>Photo minute: direction, elevation, countdown, settings</li>
-      <li>Starlink trains, launches, meteors and dark-sky spots</li>
-    </ul>
-    <form class="emailRow" id="waitlistForm">
-      <input id="email" type="email" placeholder="you@example.com" autocomplete="email" required>
-      <button class="btn primary" type="submit">Join Premium waitlist</button>
-    </form>
-    <p id="waitlistMsg" style="font-size:13px"></p>
-  </div>
+<div class="premiumWrap">
+  <div class="lockOverlay"><div class="lockCard"><span class="planPill premium">Premium</span><h3>Dark-sky map with clouds</h3><p>Find darker, clearer places with NASA city lights and live cloud grid.</p><button class="btn lockUnlock">Unlock Premium $0.99</button></div></div>
+  <section class="section black lockable" id="darkSky">
+    <div class="inner">
+      <div class="center"><div class="eyebrow">Dark Sky</div><h2>Darker. Clearer. Better.</h2><p class="lede">NASA Black Marble city lights plus cloud forecast. Click the map to set your place.</p></div>
+      <div id="darkMap"></div>
+      <p style="color:#a1a1a6;font-size:13px;line-height:1.6">Map: OpenStreetMap + NASA GIBS VIIRS Black Marble. Cloud points: Open-Meteo.</p>
+    </div>
+  </section>
 </div>
 
-<div class="modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
-  <div class="modalCard">
-    <button class="close" id="closeAuth" aria-label="Close">×</button>
-    <div class="kicker">Your sky, saved</div>
-    <h2 id="authTitle">Sign in to SkyTonight</h2>
-    <p>Use Google, Apple, or your own user ID. Saved places, alerts and Premium follow you on every device.</p>
-    <button class="authBtn" id="googleBtn"><span class="g">G</span> Continue with Google</button>
-    <button class="authBtn apple" id="appleBtn"><span style="font-size:20px"></span> Continue with Apple</button>
-    <div class="divider">or user ID</div>
-    <form class="authForm" id="authForm">
-      <input id="authUser" autocomplete="username" placeholder="User ID or email" required>
-      <input id="authPass" type="password" autocomplete="current-password" placeholder="Password" minlength="6" required>
-      <button class="btn primary" type="submit" id="authSubmit">Sign in with user ID</button>
-    </form>
-    <p style="font-size:13px"><span id="authSwitchText">New here?</span> <button class="authSwitch" id="authSwitch" type="button">Create user ID</button></p>
-    <p id="authMsg" style="font-size:13px"></p>
-  </div>
+<div class="premiumWrap">
+  <div class="lockOverlay"><div class="lockCard"><span class="planPill premium">Premium</span><h3>Trains, launches & meteors</h3><p>Dedicated alerts for the moments everyone talks about tomorrow.</p><button class="btn lockUnlock">Unlock Premium $0.99</button></div></div>
+  <section class="section lockable">
+    <div class="inner">
+      <div class="eyebrow">Dedicated feeds</div><h2>Trains. Launches. Meteors.</h2><p class="lede">Not generic alerts. The good stuff.</p>
+      <div class="cards">
+        <article class="card c1"><span class="tag">Starlink train</span><h3 id="trainTitle">Checking trains</h3><p id="trainText">Looking for clustered Starlink satellites.</p><div class="when"><span>Next</span><b id="trainWhen">—</b></div></article>
+        <article class="card c2"><span class="tag">Launch</span><h3 id="launchTitle">Next launch</h3><p id="launchText">Loading Launch Library 2.</p><div class="when"><span>NET</span><b id="launchWhen">—</b></div></article>
+        <article class="card c3"><span class="tag">Meteor</span><h3 id="meteorTitle">Next shower</h3><p id="meteorText">Checking meteor calendar.</p><div class="when"><span>Peak</span><b id="meteorWhen">—</b></div></article>
+        <article class="card c4"><span class="tag">Aurora</span><h3 id="auroraAlertTitle">Aurora wake-up</h3><p id="auroraAlertText">Only when odds cross your threshold.</p><div class="when"><span>Threshold</span><b>50%+</b></div></article>
+      </div>
+    </div>
+  </section>
 </div>
+
+<section class="section black premium" id="premium">
+  <div class="inner center">
+    <div class="eyebrow">SkyTonight Premium</div>
+    <h2>All of the sky.<br><span class="grad">From $0.99.</span></h2>
+    <p class="lede">Start monthly. Save with annual. Cancel anytime when billing launches.</p>
+    <div class="togglePrice"><button id="monthlyBtn">Monthly</button><button id="annualBtn" class="active">Annual · Best value</button></div>
+    <div class="pricing">
+      <div class="priceTile"><span class="planPill">Free</span><h3>Free forever</h3><div class="priceBig">$0</div><p style="color:#a1a1a6">For the nightly check.</p><ul><li>Live satellite globe</li><li>Tonight Score</li><li>ISS pass + countdown</li><li>Aurora odds + Moon</li><li>Clouds + 7 nights</li><li>1 saved place</li></ul></div>
+      <div class="priceTile featured"><span class="planPill premium">Premium</span><h3 id="premiumTitle">Premium Annual</h3><div class="priceBig" id="priceBig">$9.99</div><p id="priceSub" style="color:#6e6e73;font-weight:600">per year · best value</p><ul><li>Photo Minute mode</li><li>Dark-sky map + clouds</li><li>Starlink / launch / meteor alerts</li><li>Aurora wake-up</li><li>Real push alerts</li><li>Unlimited places</li><li>No ads</li></ul><button class="btn" id="premiumBtn" style="width:100%;margin-top:14px">Join Premium waitlist</button></div>
+    </div>
+    <form class="waitlist" id="waitlistForm"><input id="email" type="email" placeholder="Email for Premium launch" required><button class="btn light" type="submit">Notify me</button></form>
+    <p id="waitlistMsg" style="color:#a1a1a6"></p>
+    <p style="color:#6e6e73;font-size:13px;line-height:1.6;max-width:760px;margin:24px auto 0">No card taken today. Stripe checkout launches after secure bank/tax setup. Premium unlock will be verified server-side, never trusted from the browser.</p>
+  </div>
+</section>
+</main>
+
+<footer class="footer"><div class="footerInner">
+  <p>SkyTonight is advisory for sky watching, not navigation. Weather, horizon and light pollution decide final visibility. Satellite data: CelesTrak. Aurora: NOAA Space Weather Prediction Center. Clouds: Open-Meteo. Launches: Launch Library 2. Night lights: NASA GIBS VIIRS Black Marble.</p>
+  <p><a href="PRIVACY.md">Privacy</a> · <a href="TERMS.md">Terms</a> · <a href="SECURITY.md">Security</a> · <a href="https://github.com/aryangulati/sky-tonight">GitHub</a></p>
+  <p>© 2026 SkyTonight. Premium $0.99/month or $9.99/year.</p>
+</div></footer>
+
+<div class="modal" id="authModal"><div class="modalCard">
+  <button class="closeX" id="closeAuth" aria-label="Close">×</button>
+  <span class="planPill">SkyTonight account</span>
+  <h2 id="authTitle">Sign in</h2>
+  <p>Save places, alert preferences and Premium status across devices.</p>
+  <button class="btn authBtn" id="googleBtn">Continue with Google</button>
+  <button class="btn dark authBtn" id="appleBtn">Continue with Apple</button>
+  <form class="authForm" id="authForm">
+    <input id="authUser" type="email" placeholder="User ID (email)" autocomplete="username">
+    <input id="authPass" type="password" placeholder="Password" autocomplete="current-password">
+    <button class="btn ghost" id="authSubmit" type="submit">Sign in with user ID</button>
+  </form>
+  <p id="authSwitchText" style="text-align:center">New here? <a href="#" id="authSwitch">Create user ID</a></p>
+  <p id="authMsg" style="text-align:center"></p>
+</div></div>
+
+<div class="modal" id="premiumModal"><div class="modalCard">
+  <button class="closeX" id="closeModal" aria-label="Close">×</button>
+  <span class="planPill premium">Premium</span>
+  <h2>Premium is coming.</h2>
+  <p>Join the waitlist and we’ll notify you when $0.99/month and $9.99/year checkout opens. No card today.</p>
+  <button class="btn authBtn" onclick="document.getElementById('premiumModal').classList.remove('show');document.getElementById('premium').scrollIntoView({behavior:'smooth'})">See Premium</button>
+</div></div>
+
 <div class="toast" id="toast"></div>
-
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/satellite.js@5.0.0/dist/satellite.min.js"></script>
 <script>
+
 const $=id=>document.getElementById(id);
 const state={
   lat:43.65, lon:-79.38, place:'Toronto', kp:null, sats:[], selected:null,
