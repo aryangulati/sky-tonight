@@ -20,7 +20,7 @@ GitHub Pages: https://aryangulati.github.io/sky-tonight/
 - Next ISS pass search with peak elevation and compass direction
 - NOAA planetary Kp index translated into aurora odds by latitude
 - Moon phase and moonlight impact
-- Premium launch price: **$0.99/month** waitlist, no card taken in demo
+- Pricing approved 2026-12-27: Free; Premium **$0.99/month** or **$9.99/year** (push annual); Family $2.99/month later; Pro/API later. Waitlist only in demo, no card taken
 - Sign-in UI for all three: **Google, Apple, and user ID/password** (Firebase Auth-ready; local demo mode until the free Spark project config is added)
 
 ## Data sources
@@ -44,4 +44,4 @@ GitHub Pages: https://aryangulati.github.io/sky-tonight/
 3. Photo mode: direction, elevation, countdown, phone settings
 4. Dark-sky spots and light-pollution layer
 5. Starlink trains, launches, meteors, eclipses
-6. Premium $0.99/month checkout after waitlist validation
+6. Premium checkout after waitlist validation: web Stripe first ($0.99/month hook, $9.99/year push), app-store subscriptions later

@@ -271,10 +271,10 @@ select{border:1.5px solid var(--ink);border-radius:999px;background:#fffaf0;padd
     <div>
       <div class="kicker" style="color:#ffd98a">SkyTonight Premium</div>
       <h2>Never miss the minute.</h2>
-      <p>Start at <b>$0.99/month</b>: unlimited places, family alerts, aurora wake-up only when odds are real, Starlink trains, launch alerts, photo mode, dark-sky map and offline tonight pack.</p>
+      <p>Start at <b>$0.99/month</b> or <b>$9.99/year</b>: unlimited places, family alerts, aurora wake-up only when odds are real, Starlink trains, launch alerts, photo mode, dark-sky map and offline tonight pack. Free stays free: live globe, Tonight Score, ISS, aurora odds and Moon.</p>
     </div>
     <div class="price">
-      <b>$0.99</b><span>per month · cancel anytime</span>
+      <b id="priceBig">$9.99</b><span id="priceSub">per year · best value · cancel anytime</span><div style="display:flex;gap:8px;justify-content:center;margin:0 0 14px"><button class="btn" id="monthlyBtn" type="button">$0.99/mo</button><button class="btn gold" id="annualBtn" type="button">$9.99/yr</button></div>
       <button class="btn gold" id="premiumBtn" style="width:100%">Start Premium</button>
       <p style="font-size:12px;margin-top:12px">Launch offer. Payment opens after waitlist validation — no card today.</p>
     </div>
@@ -291,7 +291,7 @@ select{border:1.5px solid var(--ink);border-radius:999px;background:#fffaf0;padd
     <button class="close" id="closeModal" aria-label="Close">×</button>
     <div class="kicker">Premium · $0.99/month</div>
     <h2 id="premiumTitle">Join the first sky watchers.</h2>
-    <p>We are starting Premium at <b>$0.99/month</b>. No card today. Join the waitlist and we will open payment only when alerts are ready for your city.</p>
+    <p>We are starting Premium at <b>$0.99/month</b> or <b>$9.99/year</b>. No card today. Join the waitlist and we will open payment only when alerts are ready for your city.</p>
     <ul>
       <li>Unlimited saved places + family alerts</li>
       <li>Aurora wake-up only when odds cross your threshold</li>
@@ -300,7 +300,7 @@ select{border:1.5px solid var(--ink);border-radius:999px;background:#fffaf0;padd
     </ul>
     <form class="emailRow" id="waitlistForm">
       <input id="email" type="email" placeholder="you@example.com" autocomplete="email" required>
-      <button class="btn primary" type="submit">Join $0.99 waitlist</button>
+      <button class="btn primary" type="submit">Join Premium waitlist</button>
     </form>
     <p id="waitlistMsg" style="font-size:13px"></p>
   </div>
@@ -692,9 +692,9 @@ $('premiumModal').addEventListener('click',e=>{if(e.target.id==='premiumModal')e
 $('waitlistForm').addEventListener('submit',e=>{
   e.preventDefault();
   const email=$('email').value.trim();
-  localStorage.setItem('skytonight-premium-waitlist',JSON.stringify({email,price:'0.99',place:state.place,at:new Date().toISOString()}));
-  $('waitlistMsg').textContent=`You are on the $0.99 Premium waitlist for ${state.place}. No card taken today.`;
-  toastMsg('Premium waitlist saved — $0.99/month launch price');
+  localStorage.setItem('skytonight-premium-waitlist',JSON.stringify({email,price:selectedPlan,place:state.place,at:new Date().toISOString()}));
+  $('waitlistMsg').textContent=`You are on the Premium waitlist (${selectedPlan}) for ${state.place}. No card taken today.`;
+  toastMsg(`Premium waitlist saved — ${selectedPlan} launch price`);
 });
 canvas.addEventListener('click',e=>{
   // Pick nearest projected satellite in screen space.
@@ -714,6 +714,19 @@ canvas.addEventListener('click',e=>{
   if(best){state.selected=best;refreshTrails();updateSatPositions();toastMsg(`Selected ${best.name}`)}
 });
 
+
+
+let selectedPlan='$9.99/year';
+function setPlan(plan){
+  selectedPlan=plan;
+  const annual=plan.includes('9.99');
+  $('priceBig').textContent=annual?'$9.99':'$0.99';
+  $('priceSub').textContent=annual?'per year · best value · cancel anytime':'per month · cancel anytime';
+  $('annualBtn').className=annual?'btn gold':'btn';
+  $('monthlyBtn').className=annual?'btn':'btn gold';
+}
+$('monthlyBtn').onclick=()=>setPlan('$0.99/month');
+$('annualBtn').onclick=()=>setPlan('$9.99/year');
 
 // ---------- Auth: Google + Apple + User ID ----------
 // Paste the sky-tonight Firebase web config here after creating the free Spark project.
