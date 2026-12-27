@@ -20,6 +20,10 @@ GitHub Pages: https://aryangulati.github.io/sky-tonight/
 - Next ISS pass search with peak elevation and compass direction
 - NOAA planetary Kp index translated into aurora odds by latitude
 - Moon phase and moonlight impact
+- Cloud cover forecast (Open-Meteo) blended into Tonight Score
+- Best-minute countdown and look direction
+- Next 7 nights score strip for retention
+- Save places and share tonight card
 - Pricing approved 2026-12-27: Free; Premium **$0.99/month** or **$9.99/year** (push annual); Family $2.99/month later; Pro/API later. Waitlist only in demo, no card taken
 - Sign-in UI for all three: **Google, Apple, and user ID/password** (Firebase Auth-ready; local demo mode until the free Spark project config is added)
 

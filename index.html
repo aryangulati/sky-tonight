@@ -181,12 +181,18 @@ select{border:1.5px solid var(--ink);border-radius:999px;background:#fffaf0;padd
         </select>
         <button class="btn primary" id="locateBtn">Use my location</button>
         <button class="btn" id="alertBtn">Alert me</button>
+        <button class="btn" id="shareBtn">Share tonight</button>
+        <button class="btn" id="savePlaceBtn">Save place</button>
       </div>
 
+      <div id="savedPlaces" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"></div>
       <div class="miniGrid">
         <div class="mini"><small>Next ISS</small><b id="issNext">—</b><span id="issDetail">Searching orbit…</span></div>
         <div class="mini"><small>Aurora odds</small><b id="auroraOdds">—</b><span id="auroraDetail">NOAA Kp loading…</span></div>
         <div class="mini"><small>Moonlight</small><b id="moonPhase">—</b><span id="moonDetail">Calculating phase…</span></div>
+        <div class="mini"><small>Cloud cover</small><b id="cloudCover">—</b><span id="cloudDetail">Open-Meteo loading…</span></div>
+        <div class="mini"><small>Best minute in</small><b id="countdown">—</b><span id="countdownDetail">Waiting for pass…</span></div>
+        <div class="mini"><small>Look direction</small><b id="lookDir">—</b><span id="lookDetail">Compass guidance</span></div>
       </div>
     </section>
 
@@ -267,6 +273,11 @@ select{border:1.5px solid var(--ink);border-radius:999px;background:#fffaf0;padd
     </div>
   </section>
 
+  
+  <section class="section">
+    <div class="sectionHead"><h2>Next 7 nights</h2><p>Retention loop: check tomorrow before you forget tonight. Score blends moonlight, cloud forecast and geomagnetic activity.</p></div>
+    <div class="cards" id="weekStrip" style="grid-template-columns:repeat(7,1fr)"></div>
+  </section>
   <section class="section premium">
     <div>
       <div class="kicker" style="color:#ffd98a">SkyTonight Premium</div>
@@ -333,7 +344,7 @@ const $=id=>document.getElementById(id);
 const state={
   lat:43.65, lon:-79.38, place:'Toronto', kp:null, sats:[], selected:null,
   follow:false, zoom:3.15, rotX:.32, rotY:-.7, velY:.0012, dragging:false, lastX:0,lastY:0,
-  issPass:null, moon:null
+  issPass:null, moon:null, cloud:null, cloudForecast:[]
 };
 const toastMsg=t=>{const el=$('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),3400)};
 const fmtTime=d=>d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
@@ -362,6 +373,7 @@ function updateScore(){
   if(state.issPass) score+=state.issPass.maxEl>45?18:state.issPass.maxEl>25?12:6;
   if(odds!=null) score+=odds*.18;
   score-=moon.illum*16;
+  if(state.cloud!=null) score-=state.cloud*.28;
   score=Math.round(clamp(score,18,98));
   $('scoreNum').textContent=score;
   $('scoreRing').style.setProperty('--p',score);
@@ -370,6 +382,7 @@ function updateScore(){
   if(state.issPass) bits.push(`ISS peaks ${Math.round(state.issPass.maxEl)}° high at ${fmtTime(state.issPass.peak)}`);
   if(odds!=null) bits.push(`aurora odds ${odds}% at Kp ${state.kp.toFixed(1)}`);
   bits.push(`${moon.name.toLowerCase()} at ${Math.round(moon.illum*100)}% light`);
+  if(state.cloud!=null) bits.push(`${Math.round(state.cloud)}% cloud cover`);
   $('verdictText').textContent=`For ${state.place}: ${bits.join(' · ')}.`;
   $('bestWhen').textContent=state.issPass?`${fmtDay(state.issPass.peak)} · ${fmtTime(state.issPass.peak)}`:'No strong pass found';
   $('bestText').textContent=state.issPass?`Look ${state.issPass.direction} as ISS climbs to ${Math.round(state.issPass.maxEl)}°. Brightest near ${fmtTime(state.issPass.peak)}.`:'No strong ISS pass in the next day for this place. Aurora and Moon may still be worth it.';
@@ -383,6 +396,11 @@ function updateScore(){
   $('moonTitle').textContent=moon.name;
   $('moonDetail').textContent=`${moon.name} · ${moon.age.toFixed(1)} days old`;
   $('moonText').textContent=moon.illum>.75?'Bright moonlight will wash out faint meteors and aurora. ISS still wins.':moon.illum<.25?'Dark-sky bonus. Faint stars, meteors and aurora have a real chance.':'Moderate moonlight. Bright passes and planets still look great.';
+  $('cloudCover').textContent=state.cloud==null?'—':Math.round(state.cloud)+'%';
+  $('cloudDetail').textContent=state.cloud==null?'Open-Meteo loading…':state.cloud<25?'Clear-sky bonus':state.cloud<60?'Patchy clouds':'Clouds may block the show';
+  $('lookDir').textContent=state.issPass?state.issPass.direction:'—';
+  $('lookDetail').textContent=state.issPass?`ISS peaks ${Math.round(state.issPass.maxEl)}° high`:'No strong pass';
+  renderWeek(odds);
   renderEvents(score,odds,moon);
 }
 function renderEvents(score,odds,moon){
@@ -659,11 +677,72 @@ async function loadKp(){
   updateScore();
 }
 
+
+async function loadCloud(){
+  try{
+    const url=`https://api.open-meteo.com/v1/forecast?latitude=${state.lat}&longitude=${state.lon}&hourly=cloud_cover&forecast_days=8&timezone=auto`;
+    const data=await (await fetch(url)).json();
+    const times=data.hourly.time, clouds=data.hourly.cloud_cover;
+    const now=new Date();
+    let idx=times.findIndex(t=>new Date(t)>=now); if(idx<0)idx=0;
+    state.cloud=clouds[idx];
+    state.cloudForecast=[];
+    for(let d=0;d<7;d++){
+      const day=new Date(now);day.setDate(day.getDate()+d);day.setHours(22,0,0,0);
+      let best=idx,bestDiff=1e18;
+      times.forEach((t,i)=>{const diff=Math.abs(new Date(t)-day);if(diff<bestDiff){bestDiff=diff;best=i}});
+      state.cloudForecast.push({date:day,cloud:clouds[best]});
+    }
+  }catch(e){state.cloud=null}
+  updateScore();
+}
+function renderWeek(odds){
+  const el=$('weekStrip'); if(!el)return;
+  el.innerHTML=state.cloudForecast.map((d,i)=>{
+    const moon=moonInfo(d.date);
+    let score=72-moon.illum*18-(d.cloud||40)*.3+((odds||20)*.08);
+    score=Math.round(clamp(score,15,97));
+    return `<article class="panel card c${(i%4)+1}" style="min-height:170px;padding:16px"><span class="tag">${i===0?'Tonight':fmtDay(d.date)}</span><h3 style="font-size:42px;margin:14px 0 6px">${score}</h3><p>${Math.round(d.cloud||0)}% cloud · ${Math.round(moon.illum*100)}% Moon</p><div class="when" style="left:16px;right:16px;bottom:14px"><span>Score</span><b>${score>=70?'Go out':score>=50?'Maybe':'Skip'}</b></div></article>`;
+  }).join('')||'<p>Forecast loading…</p>';
+}
+function tickCountdown(){
+  if(!state.issPass){$('countdown').textContent='—';return}
+  const ms=state.issPass.peak-new Date();
+  if(ms<0){$('countdown').textContent='Passed';$('countdownDetail').textContent='Next pass recalculating';return}
+  const h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),sec=Math.floor(ms%60000/1000);
+  $('countdown').textContent=h>0?`${h}h ${m}m`:`${m}m ${sec}s`;
+  $('countdownDetail').textContent=`ISS peak ${fmtTime(state.issPass.peak)} · look ${state.issPass.direction}`;
+}
+setInterval(tickCountdown,1000);
+function renderSavedPlaces(){
+  const places=JSON.parse(localStorage.getItem('skytonight-places')||'[]');
+  $('savedPlaces').innerHTML=places.map((pl,i)=>`<button class="pill" data-place="${i}">${pl.place}</button>`).join('');
+  document.querySelectorAll('[data-place]').forEach(b=>b.onclick=()=>{
+    const pl=places[+b.dataset.place];state.lat=pl.lat;state.lon=pl.lon;state.place=pl.place;
+    placeUserMarker();findIssPass();loadCloud();updateScore();toastMsg(`Sky set to ${pl.place}`);
+  });
+}
+$('savePlaceBtn').onclick=()=>{
+  const places=JSON.parse(localStorage.getItem('skytonight-places')||'[]');
+  if(!places.some(p=>p.place===state.place&&Math.abs(p.lat-state.lat)<.01))places.push({place:state.place,lat:state.lat,lon:state.lon});
+  localStorage.setItem('skytonight-places',JSON.stringify(places.slice(-8)));
+  saveUserData('savedPlaces',places.slice(-8));
+  renderSavedPlaces();toastMsg(`Saved ${state.place}`);
+};
+$('shareBtn').onclick=async()=>{
+  const text=`SkyTonight for ${state.place}: Tonight Score ${$('scoreNum').textContent}. ${$('verdictText').textContent} Premium $0.99/month or $9.99/year.`;
+  const url='https://aryangulati.github.io/sky-tonight/';
+  if(navigator.share){try{await navigator.share({title:'SkyTonight',text,url});return}catch(e){}}
+  await navigator.clipboard?.writeText(text+' '+url);
+  toastMsg('Tonight card copied — share it anywhere');
+};
+renderSavedPlaces();
+
 // ---------- UI ----------
 $('city').addEventListener('change',e=>{
   const [lat,lon,place]=e.target.value.split(',');
   state.lat=+lat;state.lon=+lon;state.place=place;
-  placeUserMarker();findIssPass();updateScore();
+  placeUserMarker();findIssPass();loadCloud();updateScore();
   state.rotY=rad(-state.lon)-Math.PI/2;state.rotX=clamp(rad(state.lat)*.5,-.9,.9);
   toastMsg(`Sky set to ${place}`);saveUserData('savedPlace',{place:state.place,lat:state.lat,lon:state.lon});
 });
@@ -671,7 +750,7 @@ $('locateBtn').onclick=()=>{
   if(!navigator.geolocation){toastMsg('Location is not available in this browser');return}
   navigator.geolocation.getCurrentPosition(p=>{
     state.lat=p.coords.latitude;state.lon=p.coords.longitude;state.place='Your location';
-    placeUserMarker();findIssPass();updateScore();
+    placeUserMarker();findIssPass();loadCloud();updateScore();
     state.rotY=rad(-state.lon)-Math.PI/2;state.rotX=clamp(rad(state.lat)*.5,-.9,.9);
     toastMsg('Your sky is set');
   },()=>toastMsg('Location permission was not granted'));
@@ -807,6 +886,7 @@ state.moon=moonInfo();
 updateScore();
 loadSats();
 loadKp();
+loadCloud();
 </script>
 </body>
 </html>
