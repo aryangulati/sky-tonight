@@ -127,6 +127,55 @@ select{border:1.5px solid var(--ink);border-radius:999px;background:#fffaf0;padd
 .switch:after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border:2px solid var(--ink);border-radius:50%;background:#fff;transition:.18s}
 .switch.on{background:var(--aurora)}.switch.on:after{left:27px}
 @media(max-width:900px){.featureGrid{grid-template-columns:1fr}#darkMap{height:340px}}
+
+.welcome{position:fixed;inset:0;z-index:80;background:radial-gradient(circle at 18% 12%,rgba(55,230,160,.55),transparent 34%),radial-gradient(circle at 85% 18%,rgba(89,199,255,.5),transparent 34%),radial-gradient(circle at 70% 90%,rgba(255,181,46,.45),transparent 38%),#10131f;color:#fff8ea;display:none;overflow:auto}
+.welcome.show{display:block}
+.welcomeInner{max-width:1180px;margin:0 auto;padding:28px 22px 44px;min-height:100%;display:flex;flex-direction:column}
+.welcomeNav{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.welcomeGrid{display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:center;flex:1;padding:42px 0}
+.welcome h1{font-family:Georgia,serif;font-size:clamp(54px,9vw,118px);line-height:.88;letter-spacing:-.065em;margin:18px 0}
+.welcome h1 em{color:var(--aurora);font-style:italic}
+.welcome p{color:#e8dfca;font-size:clamp(16px,2.2vw,21px);line-height:1.55;max-width:650px}
+.welcomeCard{background:rgba(255,248,234,.96);color:var(--ink);border:2px solid var(--ink);border-radius:30px;padding:24px;box-shadow:10px 10px 0 rgba(0,0,0,.35)}
+.welcomeCard h2{font-family:Georgia,serif;font-size:38px;line-height:1;letter-spacing:-.04em;margin:8px 0 12px}
+.planCompare{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.planBox{border:1.5px solid var(--ink);border-radius:20px;padding:16px;background:#fffaf0}
+.planBox.premiumBox{background:linear-gradient(145deg,#fff3bf,#ffe3d3)}
+.planBox b{font-size:22px}.planBox ul{margin:10px 0 0;padding-left:18px;line-height:1.55;color:#4b463d}
+.welcomeActions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.dashboardBar{display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap;margin:18px 0 0;padding:16px 18px}
+.dashboardBar h2{font-family:Georgia,serif;font-size:clamp(28px,4vw,44px);letter-spacing:-.04em;margin:4px 0}
+.planPill{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--ink);border-radius:999px;padding:7px 11px;background:#fffaf0;font-weight:950;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.planPill.premium{background:var(--gold)}
+.premiumWrap{position:relative}
+.lockOverlay{position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;background:rgba(244,239,228,.58);backdrop-filter:blur(5px);border-radius:28px}
+body:not(.is-premium) .premiumWrap .lockOverlay{display:flex}
+body:not(.is-premium) .premiumWrap .lockable{filter:saturate(.75);pointer-events:none;user-select:none}
+.lockCard{background:#fffaf0;border:2px solid var(--ink);border-radius:26px;padding:24px;max-width:520px;box-shadow:7px 7px 0 var(--ink)}
+.lockCard h3{font-family:Georgia,serif;font-size:36px;letter-spacing:-.04em;margin:8px 0}
+.lockCard p{color:#4b463d;line-height:1.55}
+@media(max-width:900px){
+  .welcomeGrid{grid-template-columns:1fr;padding:28px 0}
+  .planCompare{grid-template-columns:1fr}
+  .cards{grid-template-columns:1fr!important}
+  #weekStrip{grid-template-columns:repeat(2,1fr)!important}
+  .miniGrid{grid-template-columns:1fr 1fr!important}
+  .top{position:sticky;top:0;z-index:40;background:rgba(244,239,228,.92);backdrop-filter:blur(10px);padding:12px 0}
+  .nav{gap:8px}.nav a{display:none}.nav .btn{padding:10px 12px}
+  .hero{padding-top:24px}.globePanel{min-height:420px}
+  .sectionHead{display:block}.sectionHead p{margin-top:10px}
+  .premiumGrid{grid-template-columns:1fr!important}
+  .footer{display:block}.footer div{margin:10px 0}
+}
+@media(max-width:560px){
+  .wrap{padding:0 14px 44px}.miniGrid{grid-template-columns:1fr!important}
+  #weekStrip{grid-template-columns:1fr!important}
+  .welcomeInner{padding:20px 14px 34px}.welcomeCard{padding:18px;border-radius:24px}
+  .welcomeActions .btn{width:100%;justify-content:center}
+  .controls .btn,.controls select{width:100%}
+  .globePanel{min-height:360px}.scoreNum{font-size:76px}
+  .dashboardBar{align-items:flex-start}.dashboardBar .btn{width:100%}
+}
 .footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:13px;padding:22px 4px 0;line-height:1.5}
 .modal{position:fixed;inset:0;background:rgba(16,19,31,.58);display:none;place-items:center;padding:18px;z-index:20;backdrop-filter:blur(8px)}
 .modal.open{display:grid}
@@ -159,6 +208,37 @@ select{border:1.5px solid var(--ink);border-radius:999px;background:#fffaf0;padd
 </style>
 </head>
 <body>
+
+<div class="welcome" id="welcome">
+  <div class="welcomeInner">
+    <div class="welcomeNav">
+      <div class="brand"><span class="orb"></span>SkyTonight</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="welcomeExplore">Explore free</button><button class="btn gold" id="welcomeSignIn">Sign in</button></div>
+    </div>
+    <div class="welcomeGrid">
+      <div>
+        <span class="eyebrow" style="background:#fff8ea">One sky moment, every night</span>
+        <h1>Go outside for one <em>beautiful</em> minute.</h1>
+        <p>Live satellites on a real-shape Earth. ISS passes, aurora odds, Starlink trains, launches, meteors and dark-sky clouds — ranked into the one minute worth stepping out for.</p>
+        <div class="welcomeActions">
+          <button class="btn primary" id="welcomeStart">Start free dashboard</button>
+          <button class="btn gold" id="welcomePremium">Premium $0.99/month</button>
+        </div>
+        <p style="font-size:14px">Free forever for the live globe and Tonight Score. Premium unlocks Photo Minute, dark-sky map, dedicated alerts and push.</p>
+      </div>
+      <div class="welcomeCard">
+        <span class="planPill">Choose your sky</span>
+        <h2>Free vs Premium</h2>
+        <div class="planCompare">
+          <div class="planBox"><b>Free</b><ul><li>Live satellite globe</li><li>Tonight Score</li><li>ISS pass + countdown</li><li>Aurora odds + Moon</li><li>Cloud cover + 7 nights</li><li>1 saved place</li></ul></div>
+          <div class="planBox premiumBox"><b>Premium</b><div style="font-weight:950;margin-top:4px">$0.99/mo · $9.99/year</div><ul><li>Photo Minute mode</li><li>Dark-sky map + clouds</li><li>Starlink / launch / meteor alerts</li><li>Real push alerts</li><li>Unlimited places</li><li>Family alerts later</li></ul></div>
+        </div>
+        <button class="btn primary" id="welcomeGoogle" style="width:100%">Continue with Google</button>
+        <button class="btn" id="welcomeUserId" style="width:100%;margin-top:10px">Sign in with user ID</button>
+      </div>
+    </div>
+  </div>
+</div>
 <div class="wrap">
   <header class="top">
     <div class="brand">
@@ -297,7 +377,7 @@ select{border:1.5px solid var(--ink);border-radius:999px;background:#fffaf0;padd
     <div class="cards" id="weekStrip" style="grid-template-columns:repeat(7,1fr)"></div>
   </section>
   
-  <section class="section featureGrid" id="photoMinute">
+  <div class="premiumWrap"><div class="lockOverlay"><div class="lockCard"><span class="planPill premium">Premium</span><h3>Photo Minute + dedicated alerts</h3><p>Compass guidance, camera settings and alert toggles are Premium. Free users still get ISS countdown and Tonight Score.</p><button class="btn gold lockUnlock">Unlock Premium $0.99</button></div></div><section class="section featureGrid lockable" id="photoMinute">
     <div class="panel featurePanel">
       <span class="tag" style="display:inline-block;border:1.5px solid var(--ink);border-radius:999px;padding:5px 9px;font-size:10px;letter-spacing:.16em;text-transform:uppercase;font-weight:950;background:#fffaf0">Photo Minute mode</span>
       <h3 id="photoTitle">Your perfect phone shot</h3>
@@ -322,13 +402,15 @@ select{border:1.5px solid var(--ink);border-radius:999px;background:#fffaf0;padd
     </div>
   </section>
 
-  <section class="section">
+  </div>
+  <div class="premiumWrap"><div class="lockOverlay"><div class="lockCard"><span class="planPill premium">Premium</span><h3>Dark-sky map with clouds</h3><p>Find darker, clearer places with NASA city lights + cloud grid.</p><button class="btn gold lockUnlock">Unlock Premium $0.99</button></div></div><section class="section lockable">
     <div class="sectionHead"><h2>Dark-sky map with clouds</h2><p>NASA Black Marble city lights show light pollution. Coloured circles are live cloud-cover forecast points around you. Darker + clearer = better.</p></div>
     <div class="panel" style="padding:14px"><div id="darkMap"></div>
     <p style="color:var(--muted);font-size:13px;line-height:1.5;margin:12px 4px 2px">Map: OpenStreetMap + NASA GIBS VIIRS Black Marble. Cloud points: Open-Meteo forecast grid. Click map to set your sky place.</p></div>
   </section>
 
-  <section class="section">
+  </div>
+  <div class="premiumWrap"><div class="lockOverlay"><div class="lockCard"><span class="planPill premium">Premium</span><h3>Trains, launches & meteors</h3><p>Dedicated Starlink train, rocket launch, meteor and aurora wake-up alerts.</p><button class="btn gold lockUnlock">Unlock Premium $0.99</button></div></div><section class="section lockable">
     <div class="sectionHead"><h2>Trains, launches & meteors</h2><p>Dedicated feeds, not generic alerts.</p></div>
     <div class="cards">
       <article class="panel card c1"><span class="tag">Starlink train</span><h3 id="trainTitle">Checking trains</h3><p id="trainText">Looking for clustered Starlink satellites that may pass as a train.</p><div class="when"><span>Next</span><b id="trainWhen">—</b></div></article>
@@ -337,6 +419,7 @@ select{border:1.5px solid var(--ink);border-radius:999px;background:#fffaf0;padd
       <article class="panel card c4"><span class="tag">Aurora</span><h3 id="auroraAlertTitle">Aurora alert</h3><p id="auroraAlertText">Wake-up only when odds cross your threshold.</p><div class="when"><span>Threshold</span><b>50%+</b></div></article>
     </div>
   </section>
+  </div>
   <section class="section premium">
     <div>
       <div class="kicker" style="color:#ffd98a">SkyTonight Premium</div>
@@ -925,6 +1008,37 @@ $('pushBtn').onclick=async()=>{
 };
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
+
+// ---------- Welcome home + Free/Premium dashboard ----------
+function isPremium(){return localStorage.getItem('skytonight-premium')==='true'}
+function applyPlan(){
+  const premium=isPremium();
+  document.body.classList.toggle('is-premium',premium);
+  $('planPill').textContent=premium?'Premium dashboard':'Free dashboard';
+  $('planPill').classList.toggle('premium',premium);
+  $('dashboardTitle').textContent=premium?'Your Premium sky dashboard':'Your free sky dashboard';
+  $('dashboardText').textContent=premium?'All Premium tools unlocked: Photo Minute, dark-sky map, dedicated alerts and push.':'Live globe, Tonight Score, ISS, aurora, Moon, clouds and 7 nights are free. Premium tools are locked below until you upgrade.';
+  $('dashboardPremiumBtn').textContent=premium?'Premium active':'Unlock Premium $0.99';
+}
+function showWelcome(){
+  if(localStorage.getItem('skytonight-entered')==='true'||currentUser)return;
+  $('welcome').classList.add('show');
+}
+function enterApp(scrollPremium=false){
+  localStorage.setItem('skytonight-entered','true');
+  $('welcome').classList.remove('show');
+  if(scrollPremium)setTimeout(()=>document.querySelector('.premium')?.scrollIntoView({behavior:'smooth'}),80);
+}
+$('welcomeExplore').onclick=()=>enterApp(false);
+$('welcomeStart').onclick=()=>enterApp(false);
+$('welcomePremium').onclick=()=>enterApp(true);
+$('welcomeSignIn').onclick=()=>{enterApp(false);openAuth()};
+$('welcomeGoogle').onclick=()=>{enterApp(false);openAuth();setTimeout(()=>$('googleBtn').click(),150)};
+$('welcomeUserId').onclick=()=>{enterApp(false);openAuth()};
+$('dashboardPremiumBtn').onclick=()=>document.querySelector('.premium')?.scrollIntoView({behavior:'smooth'});
+document.querySelectorAll('.lockUnlock').forEach(b=>b.onclick=()=>document.querySelector('.premium')?.scrollIntoView({behavior:'smooth'}));
+applyPlan();showWelcome();
+
 // ---------- UI ----------
 $('city').addEventListener('change',e=>{
   const [lat,lon,place]=e.target.value.split(',');
@@ -1016,7 +1130,7 @@ async function initFirebase(){
   onAuthStateChanged(firebaseAuth.auth,user=>{currentUser=user;if(user)setSignedIn(user.displayName||user.email||'Sky watcher',user.providerData?.[0]?.providerId||'firebase')});
   return firebaseAuth;
 }
-function setSignedIn(name,provider){
+function setSignedIn(name,provider){localStorage.setItem('skytonight-entered','true');$('welcome')?.classList.remove('show');
   localStorage.setItem('skytonight-user',JSON.stringify({name,provider,at:new Date().toISOString()}));
   $('authTop').textContent='● '+String(name).split('@')[0].slice(0,16);
   $('authModal').classList.remove('open');
