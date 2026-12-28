@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://aryangulati.github.io/sky-tonight/sitemap.xml

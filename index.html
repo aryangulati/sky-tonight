@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SkyTonight — The sky, beautifully timed.</title>
+<meta property="og:title" content="SkyTonight — The sky, beautifully timed."><meta property="og:description" content="Live satellites, ISS passes, aurora odds, Starlink trains, launches and meteors. Premium $0.99/month."><meta property="og:type" content="website"><meta property="og:url" content="https://aryangulati.github.io/sky-tonight/"><meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Live satellites on a real-shape Earth. ISS, aurora, Starlink trains, launches and meteors — one beautiful minute every night. Premium $0.99/month.">
 <link rel="preconnect" href="https://celestrak.org" crossorigin><link rel="dns-prefetch" href="https://celestrak.org"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -1004,7 +1005,7 @@ $('alertBtn').onclick=async()=>{
 };
 document.querySelectorAll('[data-scroll]').forEach(b=>b.onclick=()=>document.querySelector(b.dataset.scroll)?.scrollIntoView({behavior:'smooth'}));
 const openPremium=()=>$('premiumModal').classList.add('show');
-$('premiumBtn').onclick=openPremium;$('premiumTop').onclick=openPremium;
+$('premiumBtn').onclick=()=>{const link=selectedPlan.includes('month')?CHECKOUT.monthly:CHECKOUT.annual;if(link){location.href=link}else openPremium()};$('premiumTop').onclick=openPremium;
 $('closeModal').onclick=()=>$('premiumModal').classList.remove('show');
 $('premiumModal').addEventListener('click',e=>{if(e.target.id==='premiumModal')e.target.classList.remove('show')});
 $('waitlistForm').addEventListener('submit',e=>{
@@ -1034,6 +1035,7 @@ canvas.addEventListener('click',e=>{
 
 
 
+const CHECKOUT={monthly:'',annual:''}; // Paste Stripe Payment Links here after Stripe setup.
 let selectedPlan='$9.99/year';
 function setPlan(plan){
   selectedPlan=plan;
