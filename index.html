@@ -337,6 +337,59 @@ body:not(.is-premium) .premiumWrap .lockable{pointer-events:none;user-select:non
 </div></div>
 
 <div class="toast" id="toast"></div>
+<script>
+window.openAuth=function(){var m=document.getElementById('authModal');if(m)m.classList.add('show')};
+window.closeAuthModal=function(){var m=document.getElementById('authModal');if(m)m.classList.remove('show')};
+var skyFb=null;
+async function skyFirebase(){
+  if(skyFb)return skyFb;
+  var mods=await Promise.all([import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js')]);
+  var app=mods[0].initializeApp({apiKey:'AIzaSyDhmyGJ5o6Q5C3FSKpysn-7jLhJnUW0VA4',authDomain:'sky-tonight-30931.firebaseapp.com',projectId:'sky-tonight-30931',storageBucket:'sky-tonight-30931.firebasestorage.app',messagingSenderId:'668737229069',appId:'1:668737229069:web:c3dd4759588137267f6044'});
+  skyFb={auth:mods[1].getAuth(app),GoogleAuthProvider:mods[1].GoogleAuthProvider,OAuthProvider:mods[1].OAuthProvider,signInWithPopup:mods[1].signInWithPopup,signInWithRedirect:mods[1].signInWithRedirect,signInWithEmailAndPassword:mods[1].signInWithEmailAndPassword,createUserWithEmailAndPassword:mods[1].createUserWithEmailAndPassword};
+  return skyFb;
+}
+function skySignedIn(name,provider){
+  try{localStorage.setItem('skytonight-entered','true');localStorage.setItem('skytonight-user',JSON.stringify({name:name,provider:provider,at:new Date().toISOString()}))}catch(_){}
+  var w=document.getElementById('welcome');if(w)w.classList.remove('show');
+  var t=document.getElementById('authTop');if(t)t.textContent='\u25cf '+String(name).split('@')[0].slice(0,16);
+  window.closeAuthModal();
+}
+function skyAuthMsg(m){var el=document.getElementById('authMsg');if(el)el.textContent=m}
+async function skyProvider(kind){
+  skyAuthMsg('Opening '+(kind==='google'?'Google':'Apple')+' sign-in\u2026');
+  try{
+    var fb=await skyFirebase();
+    var provider=kind==='google'?new fb.GoogleAuthProvider():new fb.OAuthProvider('apple.com');
+    if(kind==='apple'){provider.addScope('email');provider.addScope('name')}
+    var r=await fb.signInWithPopup(fb.auth,provider);
+    skySignedIn(r.user.displayName||r.user.email,kind);
+  }catch(e){
+    if(kind==='google'&&/popup|blocked|cancelled|closed/i.test((e.code||'')+' '+(e.message||''))){
+      skyAuthMsg('Popup blocked \u2014 redirecting to Google\u2026');
+      var fb2=await skyFirebase();await fb2.signInWithRedirect(fb2.auth,new fb2.GoogleAuthProvider());return;
+    }
+    skyAuthMsg(kind==='apple'?'Apple sign-in is pending Apple Developer setup. Google and user ID are live.':(e.message||'Sign-in failed. Try again.'));
+  }
+}
+document.addEventListener('click',function(e){
+  if(e.target.closest('#authTop,#welcomeSignIn,#welcomeUserId')){e.preventDefault();var w=document.getElementById('welcome');if(w)w.classList.remove('show');try{localStorage.setItem('skytonight-entered','true')}catch(_){}window.openAuth()}
+  if(e.target.closest('#welcomeGoogle')&&!window.__skyAuthReady){e.preventDefault();window.openAuth();skyProvider('google')}
+  if(e.target.closest('#googleBtn')&&!window.__skyAuthReady){e.preventDefault();skyProvider('google')}
+  if(e.target.closest('#appleBtn')&&!window.__skyAuthReady){e.preventDefault();skyProvider('apple')}
+  if(e.target.closest('#authSwitch')&&!window.__skyAuthReady){e.preventDefault();var b=document.getElementById('authSubmit');var create=b.textContent.indexOf('Create')!==0;b.textContent=create?'Create user ID':'Sign in with user ID';e.target.closest('#authSwitch').textContent=create?'Sign in':'Create user ID';var t=document.getElementById('authSwitchText');if(t)t.firstChild.textContent=create?'Already have a user ID? ':'New here? '}
+  if(e.target.closest('#closeAuth'))window.closeAuthModal();
+  if(e.target.id==='authModal')window.closeAuthModal();
+});
+document.addEventListener('submit',async function(e){
+  if(e.target.id!=='authForm'||window.__skyAuthReady)return;
+  e.preventDefault();
+  var user=document.getElementById('authUser').value.trim(),pass=document.getElementById('authPass').value;
+  var email=user.indexOf('@')>-1?user:user.toLowerCase().replace(/[^a-z0-9._-]/g,'')+'@users.skytonight.app';
+  var create=document.getElementById('authSubmit').textContent.indexOf('Create')===0;
+  try{var fb=await skyFirebase();var fn=create?fb.createUserWithEmailAndPassword:fb.signInWithEmailAndPassword;await fn(fb.auth,email,pass);skySignedIn(user,'userid')}
+  catch(err){skyAuthMsg(err.message||'Sign-in failed. Try again.')}
+});
+</script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/satellite.js@5.0.0/dist/satellite.min.js"></script>
@@ -1053,6 +1106,7 @@ async function providerSignIn(kind){
 $('authTop').onclick=()=>$('authModal').classList.add('show');
 $('closeAuth').onclick=()=>$('authModal').classList.remove('show');
 $('authModal').addEventListener('click',e=>{if(e.target.id==='authModal')e.target.classList.remove('show')});
+window.__skyAuthReady=true;
 $('googleBtn').onclick=()=>providerSignIn('google');
 $('appleBtn').onclick=()=>providerSignIn('apple');
 $('authSwitch').onclick=()=>{
