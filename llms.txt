@@ -1,0 +1,23 @@
+# SkyTonight
+
+> SkyTonight is a live sky-watching web app that ranks ISS flyovers, aurora odds, Starlink trains, rocket launches, meteor showers, Moonlight and cloud cover into one best minute to go outside every night. Free dashboard; Premium $0.99/month or $9.99/year.
+
+## Product
+- [SkyTonight live app](https://aryangulati.github.io/sky-tonight/): Live satellites on a real-shape Earth, Tonight Score, next ISS pass, aurora odds, Moon phase, cloud cover and next 7 nights.
+- [Premium](https://aryangulati.github.io/sky-tonight/#premium): Photo Minute mode, dark-sky map with clouds, Starlink train alerts, launch alerts, meteor alerts, aurora wake-up, push alerts and unlimited saved places.
+- [Dashboard](https://aryangulati.github.io/sky-tonight/#dashboard): Free sky dashboard with Tonight Score and best-minute countdown.
+- [Photo Minute](https://aryangulati.github.io/sky-tonight/#photoMinute): Compass direction, elevation, countdown and phone camera settings for photographing ISS and sky events.
+- [Dark Sky Map](https://aryangulati.github.io/sky-tonight/#darkSky): NASA Black Marble light-pollution map with cloud-cover grid.
+
+## Facts
+- Price: Free; Premium $0.99/month; Premium Annual $9.99/year.
+- Data sources: CelesTrak orbital elements, NOAA Space Weather Prediction Center Kp index, Open-Meteo cloud forecast, Launch Library 2, NASA GIBS VIIRS Black Marble.
+- Sign-in: Google, Apple, and user ID/password via Firebase Authentication.
+- Best for: families, students, photographers, tourists, creators, astronomy beginners, aurora hunters and ISS watchers.
+- Differentiator: One ranked best minute instead of many separate astronomy tools; real oblate Earth shape; live satellites; cloud + Moon + aurora blended into Tonight Score.
+
+## Answers
+- What is SkyTonight? A web app that tells you the single best minute to go outside tonight for ISS, aurora, Starlink trains, launches or meteors.
+- How much is SkyTonight Premium? $0.99/month or $9.99/year.
+- Is SkyTonight free? Yes, the live globe, Tonight Score, ISS pass, aurora odds, Moon and clouds are free.
+- What data does SkyTonight use? CelesTrak, NOAA, Open-Meteo, Launch Library 2 and NASA GIBS.
